@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RNG 命運之輪 - 挑戰 1 in 1,000,000 的極致運氣！</title>
+    <!-- Tailwind CSS 引入 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide 圖標庫 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght=400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0b0f19;
+            overflow-x: hidden;
+        }
+
+        /* 霓虹發光特效 */
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+        }
+        
+        /* 閃爍動畫 */
+        @keyframes pulse-fast {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        .pulse-effect {
+            animation: pulse-fast 1.5s infinite;
+        }
+
+        /* 科技感燈帶發光效果 */
+        .led-glow {
+            box-shadow: 0 0 12px var(--glow-color, rgba(234, 179, 8, 0.8));
+        }
+
+        /* 滾動條美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+
+        /* 首頁背景微光動畫 */
+        @keyframes background-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning-glow {
+            animation: background-spin 20s linear infinite;
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col justify-between">
+
+    <!-- 全螢幕粒子畫布（用於極稀有抽獎特效與背景） -->
+    <canvas id="effect-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"></canvas>
+
+    <!-- 1. 命運首頁 (Home Screen) -->
+    <div id="home-screen" class="fixed inset-0 bg-[#070a13] flex flex-col justify-between items-center z-40 p-6 transition-all duration-1000 ease-in-out">
+        <!-- 背景霓虹光環 -->
+        <div class="absolute w-[600px] h-[600px] rounded-full bg-gradient-to-r from-violet-600/10 to-fuchsia-600/10 blur-3xl spinning-glow pointer-events-none"></div>
+
+        <!-- 頂部空白佔位 -->
+        <div></div>
+
+        <!-- 中間標題與按鈕 -->
+        <div class="flex flex-col items-center text-center z-10 max-w-xl">
+            <div class="bg-gradient-to-r from-violet-600 to-fuchsia-600 p-4 rounded-2xl text-white shadow-2xl mb-6 pulse-effect">
+                <i data-lucide="sparkles" class="w-12 h-12"></i>
+            </div>
+            <h1 class="text-5xl md:text-6xl font-black tracking-wider bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent mb-3 filter drop-shadow-[0_5px_15px_rgba(124,58,237,0.3)]">
+                RNG 命運之輪
+            </h1>
+            <p class="text-gray-400 text-xs md:text-sm tracking-widest uppercase mb-1 flex items-center gap-1.5">
+                命運不設限 · 挑戰 1 in 1,000,000 的極致奇蹟 
+                <span class="px-2 py-0.5 rounded bg-violet-600/30 border border-violet-500/50 text-[10px] text-violet-300 font-bold">v0.2.4</span>
+            </p>
+            <p class="text-xs text-gray-500 mb-8 uppercase tracking-widest">全新極簡科技燈帶與主動必殺技能流</p>
+
+            <!-- 點擊進入遊戲按鈕 -->
+            <button id="btn-enter-game" class="w-full sm:w-80 py-5 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-black text-xl rounded-2xl shadow-[0_0_30px_rgba(124,58,237,0.4)] hover:shadow-[0_0_40px_rgba(124,58,237,0.6)] active:scale-95 transition-all duration-300 flex items-center justify-center gap-3">
+                <i data-lucide="play-circle" class="w-6 h-6"></i>
+                點擊螢幕 進入遊戲
+            </button>
+        </div>
+
+        <!-- 下方：更新日誌面板 -->
+        <div class="w-full max-w-lg bg-gray-900/60 backdrop-blur-md border border-gray-800/80 p-5 rounded-2xl z-10 text-left">
+            <h3 class="font-extrabold text-gray-200 flex items-center gap-2 mb-3 text-sm">
+                <i data-lucide="scroll" class="w-4 h-4 text-violet-400"></i>
+                命運編年史 (更新日誌)
+            </h3>
+            <div class="space-y-3 text-xs max-h-36 overflow-y-auto pr-1">
+                <!-- 日誌條目 1 -->
+                <div class="border-l-2 border-yellow-500 pl-3">
+                    <div class="flex justify-between font-bold text-gray-300 mb-0.5">
+                        <span>v0.2.4 - 自然符文實裝與數值完全同步</span>
+                        <span class="text-yellow-400 font-bold">當前版本</span>
+                    </div>
+                    <p class="text-gray-500">同步您在 Excel 中設定的最新平衡數值，完美實裝「自然 (Nature)」符文及專屬大招「荊棘纏繞」，修正了數值並重構了儲存系統相容性！</p>
+                </div>
+                <!-- 日誌條目 2 -->
+                <div class="border-l-2 border-cyan-500 pl-3">
+                    <div class="flex justify-between font-bold text-gray-300 mb-0.5">
+                        <span>v0.2.2 - 科技燈帶 HUD、主動必殺技、倍速與安全防守</span>
+                    </div>
+                    <p class="text-gray-500">重構技能面板並移至正下方：放技能所需能量 Cost 能量條進化為「極簡科技感 LED 燈帶」！必殺技按鈕重塑為圓形星曜節點。新增 1x/2x/3x 倍速切換與暫停。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 2. 遊戲主畫面 (Main Game - 初始隱藏) -->
+    <div id="game-container" class="hidden opacity-0 transition-all duration-1000 flex flex-col justify-between min-h-screen">
+        
+        <!-- 頂部導航欄 -->
+        <header class="bg-gray-900 border-b border-gray-800 px-6 py-4 flex flex-wrap justify-between items-center gap-4 z-10">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-r from-violet-600 to-fuchsia-600 p-2 rounded-xl text-white shadow-lg">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wider bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">RNG 命運之輪</h1>
+                    <p class="text-xs text-gray-400 flex items-center gap-2">
+                        挑戰百萬分之一的奇蹟... <span class="text-gray-500 text-[10px]">v0.2.4</span>
+                        <span id="autosave-indicator" class="text-[10px] text-emerald-400 flex items-center gap-1 opacity-0 transition-opacity duration-500">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>自動儲存成功
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 遊戲模式主選單（RNG滾動 vs 符文防禦） -->
+            <div class="flex bg-gray-950 p-1 rounded-xl border border-gray-800">
+                <button id="tab-rng" class="px-5 py-2 rounded-lg text-sm font-bold bg-violet-600 text-white flex items-center gap-2 transition-all">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>命運召喚 (RNG)
+                </button>
+                <button id="tab-defense" class="px-5 py-2 rounded-lg text-sm font-bold text-gray-400 hover:text-white flex items-center gap-2 transition-all">
+                    <i data-lucide="shield" class="w-4 h-4 text-cyan-400 animate-bounce"></i>符文防禦 (Defense)
+                </button>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="bg-gray-800/80 px-4 py-2 rounded-lg border border-gray-700/50 flex items-center gap-2">
+                    <i data-lucide="dices" class="w-4 h-4 text-violet-400"></i>
+                    <span class="text-xs text-gray-400">總滾動:</span>
+                    <span id="total-rolls" class="font-bold text-violet-300">0</span>
+                </div>
+                <div class="bg-gray-800/80 px-4 py-2 rounded-lg border border-gray-700/50 flex items-center gap-2">
+                    <i data-lucide="coins" class="w-4 h-4 text-yellow-400"></i>
+                    <span class="text-xs text-gray-400">能量幣:</span>
+                    <span id="energy-coins" class="font-bold text-yellow-400">0</span>
+                </div>
+                <div class="bg-gray-800/80 px-4 py-2 rounded-lg border border-violet-500/30 flex items-center gap-2">
+                    <i data-lucide="clover" class="w-4 h-4 text-green-400"></i>
+                    <span class="text-xs text-gray-400">幸運值:</span>
+                    <span id="luck-multiplier" class="font-bold text-green-400">1.0x</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 核心遊戲內容 - RNG召喚面板 -->
+        <main id="panel-rng" class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 z-10 transition-all duration-300">
+            <!-- 左側：抽取主面板 (7/12) -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
+                <!-- 核心滾動區域 -->
+                <div class="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-2xl p-6 flex flex-col items-center justify-between min-h-[420px] relative overflow-hidden shadow-2xl">
+                    <div class="absolute -top-40 -left-40 w-96 h-96 bg-violet-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-fuchsia-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <!-- 當前獲取提示 -->
+                    <div class="w-full text-center z-10">
+                        <span id="rolling-status-text" class="text-xs uppercase tracking-widest text-gray-500 font-bold transition-all duration-200">最後滾動結果</span>
+                    </div>
+
+                    <!-- 光環展示卡片 -->
+                    <div id="aura-card" class="my-6 p-8 rounded-2xl border border-gray-800 bg-gray-950/80 w-full max-w-md flex flex-col items-center justify-center text-center transition-all duration-200 min-h-[220px] z-10">
+                        <div id="aura-icon-container" class="w-16 h-16 rounded-full flex items-center justify-center bg-gray-900 mb-4 transition-transform duration-300">
+                            <i data-lucide="help-circle" class="w-8 h-8 text-gray-600" id="aura-icon"></i>
+                        </div>
+                        <h2 id="aura-name" class="text-3xl font-black text-gray-500 tracking-wide mb-2">準備滾動</h2>
+                        <div id="aura-probability-badge" class="px-3 py-1 rounded-full text-sm font-bold bg-gray-900 text-gray-500 border border-gray-800 hidden">
+                            1 in 1
+                        </div>
+                        <p id="aura-description" class="text-xs text-gray-500 mt-3 max-w-xs">點擊下方的「滾動命運」按鈕，召喚你的專屬光環！</p>
+                    </div>
+
+                    <!-- 控制操作區域 -->
+                    <div class="w-full flex flex-col sm:flex-row gap-4 justify-center items-center z-10">
+                        <button id="btn-roll" class="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-extrabold text-lg rounded-xl shadow-lg hover:shadow-violet-500/20 active:scale-95 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="play" class="w-5 h-5 fill-current animate-spin-slow"></i>
+                            滾動命運 (Roll)
+                        </button>
+                        <button id="btn-auto-roll" class="w-full sm:w-auto px-6 py-4 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white font-bold rounded-xl border border-gray-700 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                            <span>開啟自動掛機</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 歷史滾動日誌 -->
+                <div class="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-2xl p-5 flex flex-col flex-1 min-h-[180px]">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-300 flex items-center gap-2 text-sm">
+                            <i data-lucide="history" class="w-4 h-4 text-violet-400"></i>
+                            命運軌跡（近期獲得）
+                        </h3>
+                        <button id="btn-clear-log" class="text-xs text-gray-500 hover:text-gray-300 transition">清除記錄</button>
+                    </div>
+                    <div id="roll-log" class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[150px] text-xs">
+                        <div class="text-gray-500 text-center py-4">暫無滾動記錄，開始命運的齒輪吧！</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右側：升級與圖鑑 -->
+            <section class="lg:col-span-5 flex flex-col gap-6">
+                <!-- 幸運升級商店 -->
+                <div class="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-2xl p-5">
+                    <h3 class="font-bold text-gray-200 flex items-center gap-2 mb-4 text-sm">
+                        <i data-lucide="shopping-bag" class="w-4 h-4 text-yellow-500"></i>
+                        命運神殿（幸運升級）
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="bg-gray-950/50 border border-gray-800/80 p-3 rounded-xl flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-green-500/10 p-2 rounded-lg text-green-400">
+                                    <i data-lucide="clover" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-gray-200">初級幸運符</h4>
+                                    <p class="text-xs text-gray-500">增加 +0.2x 幸運倍率</p>
+                                </div>
+                            </div>
+                            <button id="buy-luck-1" class="px-3 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 text-yellow-400 border border-yellow-600/30 font-bold text-xs rounded-lg transition active:scale-95 flex items-center gap-1">
+                                <span id="price-luck-1">50</span>
+                                <i data-lucide="coins" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+
+                        <div class="bg-gray-950/50 border border-gray-800/80 p-3 rounded-xl flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-cyan-500/10 p-2 rounded-lg text-cyan-400">
+                                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-gray-200">命運增幅儀</h4>
+                                    <p class="text-xs text-gray-500">增加 +1.0x 幸運倍率</p>
+                                </div>
+                            </div>
+                            <button id="buy-luck-2" class="px-3 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 text-yellow-400 border border-yellow-600/30 font-bold text-xs rounded-lg transition active:scale-95 flex items-center gap-1">
+                                <span id="price-luck-2">250</span>
+                                <i data-lucide="coins" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+
+                        <div class="bg-gray-950/50 border border-gray-800/80 p-3 rounded-xl flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-fuchsia-500/10 p-2 rounded-lg text-fuchsia-400">
+                                    <i data-lucide="milestone" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-gray-200">宇宙扭曲裝置</h4>
+                                    <p class="text-xs text-gray-500">增加 +5.0x 幸運倍率</p>
+                                </div>
+                            </div>
+                            <button id="buy-luck-3" class="px-3 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 text-yellow-400 border border-yellow-600/30 font-bold text-xs rounded-lg transition active:scale-95 flex items-center gap-1">
+                                <span id="price-luck-3">1000</span>
+                                <i data-lucide="coins" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 命運安全防護 -->
+                <div class="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-2xl p-5">
+                    <h3 class="font-bold text-gray-200 flex items-center gap-2 mb-3 text-sm">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                        命運守護 (安全存檔管理)
+                    </h3>
+                    <p class="text-[11px] text-gray-500 mb-3">
+                        遊戲會在後台即時儲存進度。在更換設備、清空快取前，建議匯出存檔代碼保存。
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-export-save" class="py-2 px-3 bg-gray-800 hover:bg-gray-750 text-gray-300 font-bold text-xs rounded-xl border border-gray-700 transition flex items-center justify-center gap-1">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-violet-400"></i>
+                            匯出進度代碼
+                        </button>
+                        <button id="btn-import-save" class="py-2 px-3 bg-gray-800 hover:bg-gray-750 text-gray-300 font-bold text-xs rounded-xl border border-gray-700 transition flex items-center justify-center gap-1">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            匯入進度代碼
+                        </button>
+                    </div>
+                    <div id="save-action-box" class="mt-4 hidden space-y-2">
+                        <textarea id="save-text-area" class="w-full h-20 p-2 text-[10px] bg-gray-950 border border-gray-800 rounded-xl font-mono text-gray-400 focus:outline-none focus:border-violet-500" placeholder="請在此複製或貼上你的進度代碼..."></textarea>
+                        <div class="flex justify-end gap-2">
+                            <button id="btn-save-cancel" class="px-3 py-1.5 bg-gray-850 hover:bg-gray-850 text-gray-400 hover:text-white rounded-lg text-xs font-bold transition">取消</button>
+                            <button id="btn-save-confirm" class="px-4 py-1.5 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-bold transition shadow">執行</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 光環收集圖鑑 -->
+                <div class="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-2xl p-5 flex-1 flex flex-col">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-200 flex items-center gap-2 text-sm">
+                            <i data-lucide="book-open" class="w-4 h-4 text-emerald-400"></i>
+                            光環圖鑑百科 (<span id="unlocked-count">0</span>/<span id="total-auras-count">0</span>)
+                        </h3>
+                    </div>
+                    <div id="aura-dictionary" class="grid grid-cols-2 gap-2 overflow-y-auto max-h-[280px] pr-1"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 核心遊戲內容 - 符文塔防面板 -->
+        <main id="panel-defense" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 z-10 transition-all duration-300">
+            <!-- 左側：防禦主戰場 (8/12) -->
+            <section class="lg:col-span-8 flex flex-col gap-4">
+                <!-- 頂部戰鬥狀態列 + 戰鬥控制、倍速、暫停按鈕 -->
+                <div class="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+                            <span id="game-mode-title" class="text-sm font-bold text-cyan-400">關卡挑戰模式</span>
+                        </div>
+                        <span id="defense-stage-info" class="text-xs text-gray-400">關卡: 1-1 | 波動: 0/0</span>
+                    </div>
+                    
+                    <!-- 戰術控制台 (倍速、暫停、撤退) -->
+                    <div class="flex items-center gap-2">
+                        <!-- 倍速控制器 -->
+                        <div class="flex bg-gray-950 p-0.5 rounded-lg border border-gray-800 text-[10px] font-bold">
+                            <button id="btn-speed-1" class="px-2.5 py-1 rounded bg-cyan-600 text-white transition-all">1X</button>
+                            <button id="btn-speed-2" class="px-2.5 py-1 text-gray-400 hover:text-white transition-all">2X</button>
+                            <button id="btn-speed-3" class="px-2.5 py-1 text-gray-400 hover:text-white transition-all">3X</button>
+                        </div>
+                        <!-- 暫停按鈕 -->
+                        <button id="btn-battle-pause" class="p-1.5 bg-gray-800 hover:bg-gray-700 text-cyan-400 rounded-lg border border-gray-700 transition active:scale-95 disabled:opacity-50" title="暫停/繼續戰役">
+                            <i data-lucide="pause" class="w-4 h-4" id="icon-battle-pause"></i>
+                        </button>
+                        <!-- 撤退/終止按鈕 -->
+                        <button id="btn-battle-stop" class="p-1.5 bg-red-950/40 hover:bg-red-900/40 text-red-400 rounded-lg border border-red-900/30 transition active:scale-95 disabled:opacity-50" title="撤退/重置防線">
+                            <i data-lucide="square" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button id="btn-mode-stage" class="px-3 py-1 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black rounded-lg transition active:scale-95">關卡模式</button>
+                        <button id="btn-mode-infinite" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-black rounded-lg transition active:scale-95">無限模式</button>
+                    </div>
+                </div>
+
+                <!-- 戰役 Canvas + 科技能流必殺面板 -->
+                <div class="bg-gray-950 border border-gray-800 rounded-3xl relative overflow-hidden flex flex-col shadow-inner min-h-[520px]">
+                    <!-- 2D 戰術描繪 Canvas -->
+                    <canvas id="defense-canvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+                    
+                    <!-- 浮動指引：塔防開始/結算提示 Overlay -->
+                    <div id="td-overlay" class="absolute inset-0 bg-gray-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+                        <div class="bg-gradient-to-r from-cyan-600/20 to-violet-600/20 border border-cyan-500/30 p-8 rounded-3xl max-w-md shadow-2xl relative">
+                            <h3 id="td-overlay-title" class="text-3xl font-black bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent mb-3">命運符文防線</h3>
+                            <p id="td-overlay-desc" class="text-sm text-gray-400 mb-6">點擊四周環繞的六個星曜空格，將你所抽取的符文裝配其上。擊破四面侵襲的失序因子，守護正中央的命運核心！</p>
+                            
+                            <div class="flex justify-center gap-4">
+                                <button id="btn-start-battle" class="px-8 py-3.5 bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-md font-black rounded-xl shadow-lg transition active:scale-95 flex items-center gap-2">
+                                    <i data-lucide="sword" class="w-5 h-5"></i>啟動守護陣線
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 暫停狀態 Overlay 提示 -->
+                    <div id="td-pause-overlay" class="hidden absolute inset-0 bg-gray-950/70 backdrop-blur-[2px] flex flex-col items-center justify-center z-10 pointer-events-none">
+                        <div class="px-6 py-3 bg-cyan-950/80 border border-cyan-800 rounded-full text-cyan-300 font-extrabold text-sm flex items-center gap-2 shadow-2xl">
+                            <i data-lucide="pause-circle" class="w-4 h-4 animate-pulse"></i> 戰術暫停中 (點擊上方按鈕恢復)
+                        </div>
+                    </div>
+
+                    <!-- 底部正中央主控台：10格 LED 霓虹燈帶與 6 個圓形星曜必殺技節點 -->
+                    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-sm px-4 z-10">
+                        <div id="battle-skills-hud" class="bg-gray-950/85 backdrop-blur-md border border-gray-800/60 p-3 rounded-2xl flex flex-col gap-2 shadow-[0_0_30px_rgba(124,58,237,0.3)] hover:border-violet-500/40 transition-all duration-300">
+                            
+                            <!-- 10格 LED 霓虹科技感燈帶 (帶有呼吸螢光效果) -->
+                            <div class="flex flex-col gap-1 w-full px-1">
+                                <div class="flex justify-between items-center text-[8px] uppercase tracking-widest text-yellow-400/80 font-black">
+                                    <span>能流能量燈帶</span>
+                                    <span id="hud-mana-text">10 / 10</span>
+                                </div>
+                                <div class="flex justify-between items-center gap-1 w-full mt-0.5">
+                                    <div id="cost-led-0" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-1" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-2" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-3" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-4" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-5" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-6" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-7" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-8" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                    <div id="cost-led-9" class="flex-1 h-1.5 rounded-sm bg-gray-800 transition-all duration-300"></div>
+                                </div>
+                            </div>
+
+                            <!-- 6 個星曜必殺技圓形節點 -->
+                            <div class="grid grid-cols-6 gap-2.5 mt-1 px-1">
+                                <!-- 技能槽 1 -->
+                                <button id="skill-slot-0" class="relative aspect-square rounded-full bg-gray-900/60 border border-gray-800 flex flex-col items-center justify-center text-[9px] font-black overflow-hidden disabled:opacity-50 transition active:scale-95 shadow-md">
+                                    <span class="text-gray-600 text-[10px]">Ⅰ</span>
+                                </button>
+                                <!-- 技能槽 2 -->
+                                <button id="skill-slot-1" class="relative aspect-square rounded-full bg-gray-900/60 border border-gray-800 flex flex-col items-center justify-center text-[9px] font-black overflow-hidden disabled:opacity-50 transition active:scale-95 shadow-md">
+                                    <span class="text-gray-600 text-[10px]">Ⅱ</span>
+                                </button>
+                                <!-- 技能槽 3 -->
+                                <button id="skill-slot-2" class="relative aspect-square rounded-full bg-gray-900/60 border border-gray-800 flex flex-col items-center justify-center text-[9px] font-black overflow-hidden disabled:opacity-50 transition active:scale-95 shadow-md">
+                                    <span class="text-gray-600 text-[10px]">Ⅲ</span>
+                                </button>
+                                <!-- 技能槽 4 -->
+                                <button id="skill-slot-3" class="relative aspect-square rounded-full bg-gray-900/60 border border-gray-800 flex flex-col items-center justify-center text-[9px] font-black overflow-hidden disabled:opacity-50 transition active:scale-95 shadow-md">
+                                    <span class="text-gray-600 text-[10px]">Ⅳ</span>
+                                </button>
+                                <!-- 技能槽 5 -->
+                                <button id="skill-slot-4" class="relative aspect-square rounded-full bg-gray-900/60 border border-gray-800 flex flex-col items-center justify-center text-[9px] font-black overflow-hidden disabled:opacity-50 transition active:scale-95 shadow-md">
+                                    <span class="text-gray-600 text-[10px]">Ⅴ</span>
+                                </button>
+                                <!-- 技能槽 6 -->
+                                <button id="skill-slot-5" class="relative aspect-square rounded-full bg-gray-900/60 border border-gray-800 flex flex-col items-center justify-center text-[9px] font-black overflow-hidden disabled:opacity-50 transition active:scale-95 shadow-md">
+                                    <span class="text-gray-600 text-[10px]">Ⅵ</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右側：符文配置與塔體升級 (4/12) -->
+            <section class="lg:col-span-4 flex flex-col gap-6">
+                <!-- 命運核心科技升級 -->
+                <div class="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-2xl p-5">
+                    <h3 class="font-bold text-gray-200 flex items-center gap-2 mb-4 text-sm">
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-cyan-400"></i>
+                        命運核心強化 (點擊中央塔體亦可)
+                    </h3>
+                    <div class="space-y-3">
+                        <!-- 升級 1：能量核心血量 -->
+                        <div class="bg-gray-950/50 border border-gray-800/80 p-3 rounded-xl flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-xs text-gray-200">核心脈衝裝甲 (HP)</h4>
+                                <p class="text-[10px] text-gray-500">Lv <span id="val-hp-lv">1</span> / 當前: <span id="val-hp-max">100</span></p>
+                            </div>
+                            <button id="btn-upgrade-hp" class="px-3 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-400 border border-cyan-600/30 font-bold text-[11px] rounded-lg transition flex items-center gap-1">
+                                <span id="price-upgrade-hp">30</span> <i data-lucide="coins" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- 升級 2：自癒修復 -->
+                        <div class="bg-gray-950/50 border border-gray-800/80 p-3 rounded-xl flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-xs text-gray-200">自我修復共振 (Regen)</h4>
+                                <p class="text-[10px] text-gray-500">Lv <span id="val-regen-lv">0</span> / 當前: <span id="val-regen">0</span>/s</p>
+                            </div>
+                            <button id="btn-upgrade-regen" class="px-3 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-400 border border-cyan-600/30 font-bold text-[11px] rounded-lg transition flex items-center gap-1">
+                                <span id="price-upgrade-regen">50</span> <i data-lucide="coins" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+
+                        <!-- 升級 3：隊伍共振頻率 -->
+                        <div class="bg-gray-950/50 border border-gray-800/80 p-3 rounded-xl flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-xs text-gray-200">全隊充能共振 (CD)</h4>
+                                <p class="text-[10px] text-gray-500">Lv <span id="val-cd-lv">1</span> / 當前: <span id="val-cd-spd">100%</span></p>
+                            </div>
+                            <button id="btn-upgrade-cd" class="px-3 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-400 border border-cyan-600/30 font-bold text-[11px] rounded-lg transition flex items-center gap-1">
+                                <span id="price-upgrade-cd">80</span> <i data-lucide="coins" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 符文配置與自動射擊及主動技能列表 -->
+                <div class="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-2xl p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-gray-200 flex items-center gap-2 mb-2 text-sm">
+                            <i data-lucide="notebook" class="w-4 h-4 text-violet-400"></i>
+                            符文必殺技一覽
+                        </h3>
+                        <p class="text-xs text-gray-500 mb-4">技能所需能流(Cost)視符文強度分配，放越強的符文必殺技所需Cost越多：</p>
+                        
+                        <div class="space-y-2 overflow-y-auto max-h-[160px] text-xs pr-1 font-medium">
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-gray-400">塵埃 [1 Cost]</span>
+                                <span class="text-gray-400">氣流震盪 (擊退核心周圍敵人)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-emerald-400">微光 [1 Cost]</span>
+                                <span class="text-emerald-400">螢光復甦 (核心立即回復 8 點HP)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-sky-400">浪花 [2 Cost]</span>
+                                <span class="text-sky-400">水幕阻壓 (全屏敵人減速 50%)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-green-400 font-bold">自然 [3 Cost]</span>
+                                <span class="text-green-400 font-bold">荊棘纏繞 (一條荊棘纏繞敵人，使敵人減速)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-cyan-300">石英 [2 Cost]</span>
+                                <span class="text-cyan-300">晶能屏障 (核心產生 15 點臨時防護)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-teal-400">極光 [3 Cost]</span>
+                                <span class="text-teal-400">極光流星 (散射 8 枚高能追踪彈)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-amber-500">烈陽 [3 Cost]</span>
+                                <span class="text-amber-500">日冕射線 (大範圍熔岩爆炸轟炸)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-fuchsia-400">異常編碼 [4 Cost]</span>
+                                <span class="text-fuchsia-400">編碼干涉 (傳送重置所有敵人距離)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-indigo-400">星穹 [4 Cost]</span>
+                                <span class="text-indigo-400">星能超載 (塔防攻速 +100% 持續 6 秒)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-violet-500">虛空深淵 [5 Cost]</span>
+                                <span class="text-violet-500">引力坍縮 (中心召喚 6 秒巨型黑洞)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800/50 pb-1">
+                                <span class="text-red-500 font-bold">無限永恆 [6 Cost]</span>
+                                <span class="text-red-500 font-bold">宇宙赤光 (全屏清空非重型怪)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-950/80 border border-gray-800 rounded-xl p-3 mt-4 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-5 h-5 text-yellow-500"></i>
+                            <div>
+                                <p class="text-[10px] text-gray-500">無限模式最高紀錄</p>
+                                <p class="font-extrabold text-yellow-400">波次 Wave <span id="val-infinite-max">0</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部資訊 -->
+        <footer class="bg-gray-950 border-t border-gray-900 py-4 text-center text-xs text-gray-600 z-10">
+            <p>© 2026 RNG 命運之輪。純隨機娛樂網頁遊戲，運氣萬歲！</p>
+        </footer>
+    </div>
+
+    <!-- 符文鑲嵌選擇彈窗 (Equip Modal) -->
+    <div id="equip-modal" class="hidden fixed inset-0 bg-gray-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-3xl w-full max-w-md shadow-2xl">
+            <div class="flex justify-between items-center mb-1">
+                <h3 class="text-lg font-black text-gray-200 flex items-center gap-2">
+                    <i data-lucide="sparkle" class="text-cyan-400"></i>
+                    裝配防守符文 (陣位 <span id="equip-slot-num">1</span>)
+                </h3>
+            </div>
+            <p class="text-xs text-gray-500 mb-4">
+                挑選已解鎖的符文。<b>只要解鎖成功，即可無限次重複裝配！</b>
+            </p>
+            
+            <!-- 可選列表 -->
+            <div id="equip-list-container" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                <!-- 動態注入可選光環 -->
+            </div>
+            
+            <div class="flex justify-end gap-3 mt-6">
+                <button id="btn-equip-clear" class="px-4 py-2 bg-red-950/30 hover:bg-red-900/30 text-red-400 text-xs font-bold rounded-xl border border-red-900/20 transition">
+                    卸下目前符文
+                </button>
+                <button id="btn-equip-close" class="px-4 py-2 bg-gray-800 hover:bg-gray-750 text-gray-300 text-xs font-bold rounded-xl transition">
+                    關閉
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音頻和核心遊戲邏輯 JS -->
+    <script>
+        // --- 自研頂部原生通知提示 (取代瀏覽器 alert/confirm) ---
+        function showNotification(msg, type = "info") {
+            let container = document.getElementById('notif-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'notif-container';
+                container.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none';
+                document.body.appendChild(container);
+            }
+            const el = document.createElement('div');
+            el.className = `px-6 py-3.5 rounded-xl border shadow-2xl text-xs font-black transition-all duration-300 transform translate-y-2 opacity-0 flex items-center gap-2 ${
+                type === 'error' ? 'bg-red-950/95 border-red-800 text-red-300' : 
+                type === 'success' ? 'bg-emerald-950/95 border-emerald-800 text-emerald-300' :
+                'bg-gray-900/95 border-gray-800 text-gray-200'
+            }`;
+            el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-triangle' : type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4"></i> ${msg}`;
+            container.appendChild(el);
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                el.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+            
+            setTimeout(() => {
+                el.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 音效合成器 (Web Audio API) ---
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 播放「進入遊戲」莊嚴而空靈的和弦
+        function playWelcomeSound() {
+            initAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const freqs = [261.63, 329.63, 392.00, 523.25, 659.25];
+            freqs.forEach((f, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, now);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.08, now + 0.2 + (index * 0.1));
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8 + (index * 0.1));
+                osc.start(now);
+                osc.stop(now + 2.0);
+            });
+        }
+
+        // 播放普通滾動滴答聲
+        function playTickSound() {
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        // 播放獲得稀有光環的閃亮高音
+        function playRareSound() {
+            initAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const freqs = [523.25, 659.25, 783.99, 1046.50];
+            freqs.forEach((f, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, now + (index * 0.05));
+                gain.gain.setValueAtTime(0.08, now + (index * 0.05));
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4 + (index * 0.05));
+                osc.start(now + (index * 0.05));
+                osc.stop(now + 0.4 + (index * 0.05));
+            });
+        }
+
+        // 播放極致神話爆發音效
+        function playMythicSound() {
+            initAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(110, now);
+            osc1.frequency.linearRampToValueAtTime(880, now + 0.8);
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(220, now);
+            osc2.frequency.linearRampToValueAtTime(1760, now + 0.8);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+            osc1.start();
+            osc2.start();
+            osc1.stop(now + 0.9);
+            osc2.stop(now + 0.9);
+        }
+
+        // 播放技能釋放音效
+        function playLaserSound(pitch = 800, duration = 0.1) {
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(pitch/2, audioCtx.currentTime + duration);
+            gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // 輔助顏色轉換函式
+        function getColorValue(id) {
+            const colors = {
+                'common': '#9ca3af',
+                'uncommon': '#34d399',
+                'rare': '#38bdf8',
+                'nature': '#04DB3C',
+                'crystal': '#67e8f9',
+                'epic': '#2dd4bf',
+                'legendary': '#f59e0b',
+                'glitch': '#e879f9',
+                'celestial': '#818cf8',
+                'abyss': '#8b5cf6',
+                'infinity': '#ef4444'
+            };
+            return colors[id] || '#ffffff';
+        }
+
+        // --- 遊戲數據與光環配置 ---
+        const AURAS = [
+            {
+                id: 'common',
+                name: '塵埃 (Dust)',
+                rarity: 2,
+                color: 'text-gray-400',
+                border: 'border-gray-700',
+                bg: 'bg-gray-900/50',
+                glow: 'rgba(156, 163, 175, 0.1)',
+                hexColor: '#9ca3af',
+                icon: 'wind',
+                desc: '最微弱的氣流，隨處可見的微光。',
+                dps: 3,
+                attackType: 'bullet',
+                cost: 1,
+                skillName: '氣流震盪'
+            },
+            {
+                id: 'uncommon',
+                name: '微光 (Shimmer)',
+                rarity: 5,
+                color: 'text-emerald-400',
+                border: 'border-emerald-900',
+                bg: 'bg-emerald-950/20',
+                glow: 'rgba(52, 211, 153, 0.15)',
+                hexColor: '#34d399',
+                icon: 'sparkle',
+                desc: '一縷青澀的螢火蟲之光。',
+                dps: 12,
+                attackType: 'bullet',
+                cost: 1,
+                skillName: '螢光復甦'
+            },
+            {
+                id: 'rare',
+                name: '浪花 (Splash)',
+                rarity: 15,
+                color: 'text-sky-400',
+                border: 'border-sky-900',
+                bg: 'bg-sky-950/20',
+                glow: 'rgba(56, 189, 248, 0.2)',
+                hexColor: '#38bdf8',
+                icon: 'waves',
+                desc: '一朵清涼的水元素浪花，環繞在你的身側。',
+                dps: 35,
+                attackType: 'bullet',
+                cost: 2,
+                skillName: '水幕阻壓'
+            },
+            {
+                id: 'nature',
+                name: '自然 (Nature)',
+                rarity: 30,
+                color: 'text-green-400',
+                border: 'border-green-500',
+                bg: 'bg-green-950/20',
+                glow: 'rgba(4, 219, 60, 0.2)',
+                hexColor: '#04DB3C',
+                icon: 'leaf',
+                desc: '一条荆棘缠绕敌人，使敌人减速。',
+                dps: 50,
+                attackType: 'splash-fire',
+                cost: 3,
+                skillName: '荆棘缠绕'
+            },
+            {
+                id: 'crystal',
+                name: '石英 (Quartz)',
+                rarity: 50,
+                color: 'text-cyan-300',
+                border: 'border-cyan-800',
+                bg: 'bg-cyan-950/20',
+                glow: 'rgba(103, 232, 249, 0.25)',
+                hexColor: '#67e8f9',
+                icon: 'gem',
+                desc: '生長於黑暗地底的石英結晶，散發清涼的微光。',
+                dps: 120,
+                attackType: 'needle',
+                cost: 2,
+                skillName: '晶能屏障'
+            },
+            {
+                id: 'epic',
+                name: '極光 (Aurora)',
+                rarity: 150,
+                color: 'text-teal-400',
+                border: 'border-teal-700',
+                bg: 'bg-teal-950/30',
+                glow: 'rgba(45, 212, 191, 0.35)',
+                hexColor: '#2dd4bf',
+                icon: 'activity',
+                desc: '北境夜空中跳動的絢麗極光，美麗而短暫。',
+                dps: 350,
+                attackType: 'multi-beam',
+                cost: 3,
+                skillName: '極光流星'
+            },
+            {
+                id: 'legendary',
+                name: '烈陽 (Solar)',
+                rarity: 800,
+                color: 'text-amber-500',
+                border: 'border-amber-600',
+                bg: 'bg-amber-950/30',
+                glow: 'rgba(245, 158, 11, 0.5)',
+                hexColor: '#f59e0b',
+                icon: 'sun',
+                desc: '烈日灼燒的威能，讓周圍的空氣都為之扭曲。',
+                dps: 1500,
+                attackType: 'splash-fire',
+                cost: 3,
+                skillName: '日冕射線'
+            },
+            {
+                id: 'glitch',
+                name: '異常編碼 (Glitch)',
+                rarity: 4040,
+                color: 'text-fuchsia-400',
+                border: 'border-fuchsia-700',
+                bg: 'bg-fuchsia-950/30',
+                glow: 'rgba(232, 121, 249, 0.6)',
+                hexColor: '#e879f9',
+                icon: 'binary',
+                desc: '命運系統發生了一次極為罕見的矩陣錯誤。使失序分子減速 30%。',
+                dps: 4000,
+                attackType: 'slow-pulse',
+                cost: 4,
+                skillName: '編碼干涉'
+            },
+            {
+                id: 'celestial',
+                name: '星穹 (Celestial)',
+                rarity: 15000,
+                color: 'text-indigo-400',
+                border: 'border-indigo-600',
+                bg: 'bg-indigo-950/40',
+                glow: 'rgba(129, 140, 248, 0.7)',
+                hexColor: '#818cf8',
+                icon: 'orbit',
+                desc: '星河流轉的軌跡在你身邊交匯，這是神明的饋贈。',
+                dps: 15000,
+                attackType: 'beam',
+                cost: 4,
+                skillName: '星能超載'
+            },
+            {
+                id: 'abyss',
+                name: '虛空深淵 (Abyss)',
+                rarity: 99999,
+                color: 'text-violet-500',
+                border: 'border-violet-700',
+                bg: 'bg-violet-950/50',
+                glow: 'rgba(139, 92, 246, 0.85)',
+                hexColor: '#8b5cf6',
+                icon: 'eye',
+                desc: '當你凝視深淵時，深淵也正在回望你。造成持續吸附黑洞範圍傷害。',
+                dps: 80000,
+                attackType: 'vortex',
+                cost: 5,
+                skillName: '引力坍縮'
+            },
+            {
+                id: 'infinity',
+                name: '無限永恆 (Infinity)',
+                rarity: 1000000,
+                color: 'text-red-500 font-extrabold pulse-effect',
+                border: 'border-red-500',
+                bg: 'bg-red-950/60',
+                glow: 'rgba(239, 68, 68, 1)',
+                hexColor: '#ef4444',
+                icon: 'infinite',
+                desc: '跨越時空與維度的終極奧秘，百萬分之一的宇宙至高神蹟。極速赤紅極光射線。',
+                dps: 500000,
+                attackType: 'omega-laser',
+                cost: 6,
+                skillName: '宇宙赤光'
+            }
+        ];
+
+        // 玩家初始數據 (重構包含塔防與防護數據)
+        let gameState = {
+            totalRolls: 0,
+            energyCoins: 10,
+            luckMultiplier: 1.0,
+            unlockedAuras: {}, // 已解鎖光環
+            upgradeCosts: {
+                luck1: 50,
+                luck2: 250,
+                luck3: 1000
+            },
+            // --- 塔防數據 ---
+            equippedAuras: [null, null, null, null, null, null], // 6個星曜陣位
+            towerHpLevel: 1,      // 核心生命值等級 (Max HP = 100 + lvl * 50)
+            towerRegenLevel: 0,   // 核心秒自愈等級 (Regen = lvl * 1)
+            towerCdLevel: 1,      // 充能速度等級 (Aura CD 比例 = lvl * 0.1)
+            highScoreInfinite: 0, // 無限模式最高波次
+            currentStageLevel: 1, // 當前解鎖關卡
+            
+            // --- 庫庫存系統 ---
+            auraInventory: {}     // 記錄每個 aura.id 的抽取擁有量
+        };
+
+        // --- 存檔加載與移轉機制 (支持多版本向下相容合併) ---
+        function loadGame() {
+            // 優先讀取新金鑰，若無則依次讀取歷史存檔
+            const saved = localStorage.getItem('rng_game_save_v4') || 
+                          localStorage.getItem('rng_game_save_v3') || 
+                          localStorage.getItem('rng_game_save_v2') || 
+                          localStorage.getItem('rng_game_save_v1');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    
+                    // 安全深度合併：老玩家歷史數據完全相容
+                    if (parsed.totalRolls !== undefined) gameState.totalRolls = Number(parsed.totalRolls);
+                    if (parsed.energyCoins !== undefined) gameState.energyCoins = Number(parsed.energyCoins);
+                    if (parsed.luckMultiplier !== undefined) gameState.luckMultiplier = Number(parsed.luckMultiplier);
+                    if (parsed.unlockedAuras !== undefined) gameState.unlockedAuras = { ...gameState.unlockedAuras, ...parsed.unlockedAuras };
+                    if (parsed.upgradeCosts !== undefined) gameState.upgradeCosts = { ...gameState.upgradeCosts, ...parsed.upgradeCosts };
+                    
+                    if (parsed.equippedAuras !== undefined) {
+                        gameState.equippedAuras = parsed.equippedAuras;
+                        while (gameState.equippedAuras.length < 6) gameState.equippedAuras.push(null);
+                    }
+                    if (parsed.towerHpLevel !== undefined) gameState.towerHpLevel = Number(parsed.towerHpLevel);
+                    if (parsed.towerRegenLevel !== undefined) gameState.towerRegenLevel = Number(parsed.towerRegenLevel);
+                    if (parsed.towerCdLevel !== undefined) gameState.towerCdLevel = Number(parsed.towerCdLevel);
+                    if (parsed.highScoreInfinite !== undefined) gameState.highScoreInfinite = Number(parsed.highScoreInfinite);
+                    if (parsed.currentStageLevel !== undefined) gameState.currentStageLevel = Number(parsed.currentStageLevel);
+                    
+                    if (parsed.auraInventory !== undefined) {
+                        gameState.auraInventory = parsed.auraInventory;
+                    }
+                } catch(e) {
+                    console.error("備份資料加載出錯，採用預設進度：", e);
+                }
+            }
+
+            // 安全移轉與資料校正修復機制：確保庫存數量正確反映裝備數量
+            if (!gameState.auraInventory) {
+                gameState.auraInventory = {};
+            }
+            
+            // 統計當前已裝備的所有符文數量
+            const currentEquippedCounts = {};
+            gameState.equippedAuras.forEach(id => {
+                if (id) {
+                    currentEquippedCounts[id] = (currentEquippedCounts[id] || 0) + 1;
+                }
+            });
+
+            AURAS.forEach(a => {
+                const reqCount = currentEquippedCounts[a.id] || 0;
+                if (gameState.auraInventory[a.id] === undefined || gameState.auraInventory[a.id] < reqCount) {
+                    gameState.auraInventory[a.id] = Math.max(reqCount, gameState.unlockedAuras[a.id] ? 1 : 0);
+                }
+            });
+        }
+
+        let lastSaveTime = 0;
+        function saveGame() {
+            try {
+                localStorage.setItem('rng_game_save_v4', JSON.stringify(gameState));
+                const now = Date.now();
+                if (now - lastSaveTime > 8000) {
+                    triggerAutosaveIndicator();
+                    lastSaveTime = now;
+                }
+            } catch (e) {
+                console.error("安全寫入快取儲存區失敗：", e);
+            }
+        }
+
+        function triggerAutosaveIndicator() {
+            const indicator = document.getElementById('autosave-indicator');
+            if (indicator) {
+                indicator.classList.remove('opacity-0');
+                indicator.classList.add('opacity-100');
+                setTimeout(() => {
+                    indicator.classList.remove('opacity-100');
+                    indicator.classList.add('opacity-0');
+                }, 2000);
+            }
+        }
+
+        // --- 核心 Cost 負載計算法 ---
+        function getCurrentCost() {
+            let total = 0;
+            gameState.equippedAuras.forEach(id => {
+                if (id) {
+                    const aura = AURAS.find(a => a.id === id);
+                    if (aura) total += aura.cost;
+                }
+            });
+            return total;
+        }
+
+        // --- 全局 UI 刷新機制 ---
+        function updateStatsUI() {
+            document.getElementById('total-rolls').innerText = gameState.totalRolls.toLocaleString();
+            document.getElementById('energy-coins').innerText = gameState.energyCoins.toLocaleString();
+            document.getElementById('luck-multiplier').innerText = gameState.luckMultiplier.toFixed(1) + 'x';
+            
+            // 商店按鈕價格
+            document.getElementById('price-luck-1').innerText = gameState.upgradeCosts.luck1;
+            document.getElementById('price-luck-2').innerText = gameState.upgradeCosts.luck2;
+            document.getElementById('price-luck-3').innerText = gameState.upgradeCosts.luck3;
+            
+            toggleUpgradeButton('buy-luck-1', gameState.upgradeCosts.luck1);
+            toggleUpgradeButton('buy-luck-2', gameState.upgradeCosts.luck2);
+            toggleUpgradeButton('buy-luck-3', gameState.upgradeCosts.luck3);
+
+            // 塔防強化升級
+            const hpUpgradeCost = 30 * gameState.towerHpLevel;
+            const regenUpgradeCost = 50 * (gameState.towerRegenLevel + 1);
+            const cdUpgradeCost = 80 * gameState.towerCdLevel;
+            
+            document.getElementById('val-hp-lv').innerText = gameState.towerHpLevel;
+            document.getElementById('val-hp-max').innerText = 100 + gameState.towerHpLevel * 50;
+            document.getElementById('price-upgrade-hp').innerText = hpUpgradeCost;
+            toggleUpgradeButton('btn-upgrade-hp', hpUpgradeCost);
+
+            document.getElementById('val-regen-lv').innerText = gameState.towerRegenLevel;
+            document.getElementById('val-regen').innerText = gameState.towerRegenLevel;
+            document.getElementById('price-upgrade-regen').innerText = regenUpgradeCost;
+            toggleUpgradeButton('btn-upgrade-regen', regenUpgradeCost);
+
+            document.getElementById('val-cd-lv').innerText = gameState.towerCdLevel;
+            document.getElementById('val-cd-spd').innerText = Math.round(100 + gameState.towerCdLevel * 10) + '%';
+            document.getElementById('price-upgrade-cd').innerText = cdUpgradeCost;
+            toggleUpgradeButton('btn-upgrade-cd', cdUpgradeCost);
+
+            // 歷史最高無盡紀錄
+            document.getElementById('val-infinite-max').innerText = gameState.highScoreInfinite;
+
+            // 圖鑑解鎖進度
+            const unlockedKeys = Object.keys(gameState.unlockedAuras).length;
+            document.getElementById('unlocked-count').innerText = unlockedKeys;
+
+            // 負載 Cost 控制板刷新
+            updateCostUI();
+            
+            // 刷新技能欄
+            updateSkillSlotsUI();
+        }
+
+        function updateCostUI() {
+            const currentCost = getCurrentCost();
+            const costVal = document.getElementById('val-total-cost');
+            if (costVal) {
+                costVal.innerText = `${currentCost} / 10`;
+                if (currentCost > 10) {
+                    costVal.className = "text-xl font-black text-red-500 animate-pulse";
+                } else if (currentCost === 10) {
+                    costVal.className = "text-xl font-black text-amber-400";
+                } else {
+                    costVal.className = "text-xl font-black text-yellow-400";
+                }
+            }
+        }
+
+        function toggleUpgradeButton(btnId, cost) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            if (gameState.energyCoins >= cost) {
+                btn.removeAttribute('disabled');
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btn.classList.add('hover:bg-yellow-600/40');
+            } else {
+                btn.setAttribute('disabled', 'true');
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                btn.classList.remove('hover:bg-yellow-600/40');
+            }
+        }
+
+        // 初始化圖鑑
+        function initDictionaryUI() {
+            const container = document.getElementById('aura-dictionary');
+            container.innerHTML = '';
+            document.getElementById('total-auras-count').innerText = AURAS.length;
+
+            AURAS.forEach(aura => {
+                const isUnlocked = gameState.unlockedAuras[aura.id];
+                const card = document.createElement('div');
+                card.id = `dict-${aura.id}`;
+                card.className = `p-3 rounded-xl border text-left transition-all duration-300 flex flex-col justify-between h-24 ${
+                    isUnlocked 
+                    ? `${aura.bg} ${aura.border} opacity-100 shadow-md` 
+                    : 'bg-gray-950/20 border-gray-900/60 opacity-40'
+                }`;
+                const formattedRarity = aura.rarity.toLocaleString();
+                const ownedCount = gameState.auraInventory[aura.id] || 0;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <span class="font-extrabold text-sm truncate max-w-[110px] ${isUnlocked ? aura.color : 'text-gray-600'}">
+                            ${isUnlocked ? aura.name.split(' (')[0] : '？？？'}
+                        </span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-950/80 font-bold border ${isUnlocked ? 'border-gray-800 text-yellow-500/80' : 'border-transparent text-gray-700'}">
+                            1 in ${formattedRarity}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-1">
+                            <i data-lucide="${isUnlocked ? aura.icon : 'lock'}" class="w-3.5 h-3.5 ${isUnlocked ? aura.color : 'text-gray-700'}"></i>
+                            <span class="text-[10px] text-gray-500 truncate max-w-[50px]">
+                                ${isUnlocked ? aura.name.split(' (')[1].replace(')', '') : '未解鎖'}
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[9px] font-black text-yellow-500 bg-yellow-500/10 px-1 rounded block mb-0.5">${aura.cost}C</span>
+                            <span class="text-[8px] text-gray-500 block">擁有: ${ownedCount}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // 解鎖圖鑑項目 / 增加擁有量更新
+        function unlockAuraInUI(aura) {
+            const card = document.getElementById('dict-' + aura.id);
+            if (card) {
+                card.className = `p-3 rounded-xl border text-left transition-all duration-300 flex flex-col justify-between h-24 ${aura.bg} ${aura.border} opacity-100 shadow-md`;
+                const formattedRarity = aura.rarity.toLocaleString();
+                const ownedCount = gameState.auraInventory[aura.id] || 0;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <span class="font-extrabold text-sm truncate max-w-[110px] ${aura.color}">
+                            ${aura.name.split(' (')[0]}
+                        </span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-950/80 font-bold border border-gray-800 text-yellow-500/80">
+                            1 in ${formattedRarity}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="${aura.icon}" class="w-3.5 h-3.5 ${aura.color}"></i>
+                            <span class="text-[10px] text-gray-500 truncate max-w-[50px]">
+                                ${aura.name.split(' (')[1].replace(')', '')}
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[9px] font-black text-yellow-500 bg-yellow-500/10 px-1 rounded block mb-0.5">${aura.cost}C</span>
+                            <span class="text-[8px] text-gray-400 block font-bold">擁有: ${ownedCount}</span>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+
+        // --- RNG 核心抽獎演算法 ---
+        function rollAura() {
+            const currentLuck = gameState.luckMultiplier;
+            for (let i = AURAS.length - 1; i >= 0; i--) {
+                const aura = AURAS[i];
+                const activeDenominator = Math.max(1, aura.rarity / currentLuck);
+                const rand = Math.random() * activeDenominator;
+                if (rand <= 1) {
+                    return aura;
+                }
+            }
+            return AURAS[0];
+        }
+
+
+        // --- 核心動效 (Canvas 全屏粒子) ---
+        const canvas = document.getElementById('effect-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 2;
+                this.speedX = Math.random() * 6 - 3;
+                this.speedY = Math.random() * -6 - 2;
+                this.color = color;
+                this.opacity = 1;
+                this.decay = Math.random() * 0.02 + 0.01;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.opacity -= this.decay;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createExplosion(color) {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2 - 50;
+            for (let i = 0; i < 60; i++) {
+                particles.push(new Particle(centerX, centerY, color));
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.opacity <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+
+        // --- RNG 抽卡面板控制與自動掛機 ---
+        let autoRollActive = false;
+        let autoRollTimeout = null;
+        let isRolling = false;
+
+        function setAuraCardUI(aura, isTemporary = false) {
+            const card = document.getElementById('aura-card');
+            const iconContainer = document.getElementById('aura-icon-container');
+            const icon = document.getElementById('aura-icon');
+            const nameText = document.getElementById('aura-name');
+            const badge = document.getElementById('aura-probability-badge');
+            const desc = document.getElementById('aura-description');
+            const statusText = document.getElementById('rolling-status-text');
+
+            if (isTemporary) {
+                card.className = `my-6 p-8 rounded-2xl border ${aura.border} ${aura.bg} w-full max-w-md flex flex-col items-center justify-center text-center transition-all duration-75 min-h-[220px] z-10 opacity-70`;
+                card.style.boxShadow = `none`;
+                statusText.innerText = "命運編碼重組中...";
+                statusText.className = "text-xs uppercase tracking-widest text-violet-400 font-bold animate-pulse";
+            } else {
+                card.className = `my-6 p-8 rounded-2xl border ${aura.border} ${aura.bg} w-full max-w-md flex flex-col items-center justify-center text-center transition-all duration-300 min-h-[220px] z-10 neon-glow scale-100`;
+                card.style.boxShadow = `0 0 25px ${aura.glow}`;
+                statusText.innerText = "最後滾動結果";
+                statusText.className = "text-xs uppercase tracking-widest text-gray-500 font-bold";
+            }
+            
+            iconContainer.className = `w-16 h-16 rounded-full flex items-center justify-center bg-gray-950 mb-4 border ${aura.border}`;
+            icon.className = `w-8 h-8 ${aura.color}`;
+            icon.setAttribute('data-lucide', aura.icon);
+
+            nameText.innerText = aura.name;
+            nameText.className = `text-3xl font-black ${aura.color} tracking-wide mb-2`;
+            
+            badge.innerText = `1 in ${aura.rarity.toLocaleString()}`;
+            badge.className = `px-3 py-1 rounded-full text-sm font-bold bg-gray-950/80 ${aura.color} border ${aura.border}`;
+            badge.classList.remove('hidden');
+
+            desc.innerText = aura.desc;
+            desc.className = `text-xs text-gray-300 mt-3 max-w-xs`;
+
+            lucide.createIcons();
+        }
+
+        function executeRoll(onComplete) {
+            if (isRolling && !autoRollActive) return;
+            isRolling = true;
+            
+            const targetAura = rollAura();
+            const duration = 750; 
+            const intervalTime = 50; 
+            const steps = duration / intervalTime;
+            let currentStep = 0;
+
+            const rollBtn = document.getElementById('btn-roll');
+            if (rollBtn) rollBtn.setAttribute('disabled', 'true');
+
+            const rollTimer = setInterval(() => {
+                currentStep++;
+                
+                if (currentStep < steps) {
+                    const randomAura = AURAS[Math.floor(Math.random() * AURAS.length)];
+                    setAuraCardUI(randomAura, true);
+                    playTickSound();
+                } else {
+                    clearInterval(rollTimer);
+                    gameState.totalRolls++;
+
+                    const rewardCoins = Math.max(1, Math.floor(Math.sqrt(targetAura.rarity)));
+                    gameState.energyCoins += rewardCoins;
+
+                    // 記錄庫存
+                    if (!gameState.auraInventory[targetAura.id]) {
+                        gameState.auraInventory[targetAura.id] = 0;
+                    }
+                    gameState.auraInventory[targetAura.id]++;
+
+                    let isNew = false;
+                    if (!gameState.unlockedAuras[targetAura.id]) {
+                        gameState.unlockedAuras[targetAura.id] = true;
+                        isNew = true;
+                    }
+
+                    // 重新渲染圖鑑與卡牌
+                    unlockAuraInUI(targetAura);
+                    setAuraCardUI(targetAura, false);
+
+                    if (targetAura.rarity >= 15000) {
+                        playMythicSound();
+                        createExplosion(getColorValue(targetAura.id));
+                    } else if (targetAura.rarity >= 150) {
+                        playRareSound();
+                        createExplosion(getColorValue(targetAura.id));
+                    } else {
+                        playTickSound();
+                    }
+
+                    logRollResult(targetAura, rewardCoins, isNew);
+                    updateStatsUI();
+                    saveGame();
+
+                    if (rollBtn) rollBtn.removeAttribute('disabled');
+                    isRolling = false;
+
+                    if (onComplete) {
+                        onComplete();
+                    }
+                }
+            }, intervalTime);
+        }
+
+        function logRollResult(aura, coins, isNew) {
+            const logContainer = document.getElementById('roll-log');
+            if (logContainer.querySelector('.text-gray-500')) {
+                logContainer.innerHTML = '';
+            }
+
+            const item = document.createElement('div');
+            item.className = `flex justify-between items-center py-2 px-3 rounded bg-gray-950/40 border border-gray-800/40 ${isNew ? 'border-yellow-600/30' : ''}`;
+            
+            item.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="text-gray-500 text-[10px]">${new Date().toLocaleTimeString()}</span>
+                    <span class="font-extrabold ${aura.color}">${aura.name.split(' (')[0]}</span>
+                    <span class="text-[10px] text-gray-500 bg-gray-900 px-1 rounded">1 in ${aura.rarity.toLocaleString()}</span>
+                    ${isNew ? '<span class="text-[9px] font-black text-yellow-400 animate-pulse bg-yellow-500/10 px-1 py-0.5 rounded">NEW!</span>' : ''}
+                </div>
+                <div class="flex items-center text-yellow-500 gap-0.5 font-bold">
+                    <span>+${coins}</span>
+                    <i data-lucide="coins" class="w-3 h-3"></i>
+                </div>
+            `;
+            if (logContainer.children.length >= 30) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+            logContainer.insertBefore(item, logContainer.firstChild);
+            lucide.createIcons();
+        }
+
+        function buyLuckUpgrade(type, multiplierAdd) {
+            const cost = gameState.upgradeCosts[type];
+            if (gameState.energyCoins >= cost) {
+                gameState.energyCoins -= cost;
+                gameState.luckMultiplier += multiplierAdd;
+                gameState.upgradeCosts[type] = Math.floor(cost * 1.6);
+                playRareSound();
+                updateStatsUI();
+                saveGame();
+            }
+        }
+
+        function triggerAutoRoll() {
+            if (!autoRollActive) return;
+            if (!isRolling) {
+                executeRoll(() => {
+                    const statusText = document.getElementById('rolling-status-text');
+                    if (statusText && autoRollActive) {
+                        statusText.innerText = "命運沉澱中 (等待 1 秒)...";
+                        statusText.className = "text-xs uppercase tracking-widest text-emerald-400 font-bold";
+                    }
+                    autoRollTimeout = setTimeout(() => {
+                        if (autoRollActive) triggerAutoRoll();
+                    }, 1000);
+                });
+            } else {
+                autoRollTimeout = setTimeout(triggerAutoRoll, 100);
+            }
+        }
+
+
+        // --- 存檔安全防護匯出/匯入機制 ---
+        let saveActionType = "";
+
+        function initSaveManagerEvents() {
+            const btnExport = document.getElementById('btn-export-save');
+            const btnImport = document.getElementById('btn-import-save');
+            const actionBox = document.getElementById('save-action-box');
+            const txtArea = document.getElementById('save-text-area');
+            const btnCancel = document.getElementById('btn-save-cancel');
+            const btnConfirm = document.getElementById('btn-save-confirm');
+
+            btnExport.addEventListener('click', () => {
+                saveActionType = "export";
+                actionBox.classList.remove('hidden');
+                const serializedData = btoa(encodeURIComponent(JSON.stringify(gameState)));
+                txtArea.value = serializedData;
+                txtArea.setAttribute('readonly', 'true');
+                btnConfirm.innerText = "複製到剪貼簿";
+                playRareSound();
+            });
+
+            btnImport.addEventListener('click', () => {
+                saveActionType = "import";
+                actionBox.classList.remove('hidden');
+                txtArea.value = "";
+                txtArea.removeAttribute('readonly');
+                txtArea.placeholder = "請貼上先前導出的加密進度代碼...";
+                btnConfirm.innerText = "確認匯入存檔";
+                playTickSound();
+            });
+
+            btnCancel.addEventListener('click', () => {
+                actionBox.classList.add('hidden');
+                txtArea.value = "";
+            });
+
+            btnConfirm.addEventListener('click', () => {
+                if (saveActionType === "export") {
+                    txtArea.select();
+                    try {
+                        document.execCommand('copy');
+                        btnConfirm.innerText = "複製成功！";
+                        setTimeout(() => btnConfirm.innerText = "複製到剪貼簿", 1500);
+                    } catch (err) {
+                        console.error('複製失敗：', err);
+                    }
+                } else if (saveActionType === "import") {
+                    const rawCode = txtArea.value.trim();
+                    if (!rawCode) return;
+                    try {
+                        const decrypted = JSON.parse(decodeURIComponent(atob(rawCode)));
+                        if (decrypted && decrypted.totalRolls !== undefined) {
+                            gameState = decrypted;
+                            loadGame(); 
+                            saveGame();
+                            updateStatsUI();
+                            initDictionaryUI();
+                            actionBox.classList.add('hidden');
+                            playWelcomeSound();
+                            createExplosion('#34d399');
+                        } else {
+                            showNotification("無效的存檔代碼，請重新輸入！", "error");
+                        }
+                    } catch (e) {
+                        showNotification("匯入失敗，請確認代碼是否正確！", "error");
+                    }
+                }
+            });
+        }
+
+
+        // ==========================================
+        // ============= 符文塔防系統 ================
+        // ==========================================
+        
+        // 核心塔防戰鬥狀態
+        const tdCanvas = document.getElementById('defense-canvas');
+        const tdCtx = tdCanvas.getContext('2d');
+        
+        let tdGameMode = 'stage'; 
+        let tdBattleActive = false;
+        let tdLoopId = null;
+
+        // 基地核心與主動必殺技能流
+        let coreHp = 100;
+        let coreMaxHp = 100;
+        let selectedSlotIndex = null; 
+        
+        // --- 技能流動力學與操控控制 ---
+        let battleMana = 10;
+        const maxBattleMana = 10;
+        const skillCooldowns = [0, 0, 0, 0, 0, 0]; // 6個技能槽的冷卻時間
+        const skillMaxCooldown = 15; // 技能冷卻 15 秒
+        let gameSpeed = 1.0; // 戰鬥倍速: 1.0, 2.0, 3.0
+        let isBattlePaused = false; // 戰術暫停
+        let screenShake = 0; // 全屏震動
+
+        // 戰鬥增益
+        let rageBoostTimer = 0; // 星穹「星能超載」倍率增幅器
+
+        // 實體數據
+        let tdEnemies = [];
+        let tdProjectiles = [];
+        let tdVortexes = []; 
+        let tdExplosions = []; 
+        let tdShieldPulse = 0; 
+        let nextWaveSpawnTimer = 0;
+
+        // 模式參數
+        let currentWave = 1;
+        let totalWavesInStage = 5;
+        let currentStageEnemySpawnCount = 0;
+        let currentStageEnemyKilledCount = 0;
+        let infiniteModeWave = 1;
+        let infiniteSpawnTimer = 0;
+
+        // 陣位環道座標 (六個環繞星曜)
+        const slotsPos = [];
+        const slotRadius = 24;
+        const orbitRadius = 100;
+
+        function updateSlotsCoordinates() {
+            const cx = tdCanvas.width / 2;
+            const cy = tdCanvas.height / 2;
+            slotsPos.length = 0;
+            
+            const angles = [30, 90, 150, 210, 270, 330];
+            angles.forEach((deg, idx) => {
+                const rad = (deg * Math.PI) / 180;
+                slotsPos.push({
+                    id: idx,
+                    x: cx + orbitRadius * Math.cos(rad),
+                    y: cy + orbitRadius * Math.sin(rad),
+                    rad: rad,
+                    angle: deg,
+                    cooldown: 0
+                });
+            });
+        }
+
+        function resizeTdCanvas() {
+            const rect = tdCanvas.parentNode.getBoundingClientRect();
+            tdCanvas.width = rect.width;
+            tdCanvas.height = rect.height;
+            updateSlotsCoordinates();
+        }
+        window.addEventListener('resize', resizeTdCanvas);
+
+        // --- 核心升級邏輯 ---
+        function buyTowerUpgrade(type) {
+            if (type === 'hp') {
+                const cost = 30 * gameState.towerHpLevel;
+                if (gameState.energyCoins >= cost) {
+                    gameState.energyCoins -= cost;
+                    gameState.towerHpLevel++;
+                    playRareSound();
+                }
+            } else if (type === 'regen') {
+                const cost = 50 * (gameState.towerRegenLevel + 1);
+                if (gameState.energyCoins >= cost) {
+                    gameState.energyCoins -= cost;
+                    gameState.towerRegenLevel++;
+                    playRareSound();
+                }
+            } else if (type === 'cd') {
+                const cost = 80 * gameState.towerCdLevel;
+                if (gameState.energyCoins >= cost) {
+                    gameState.energyCoins -= cost;
+                    gameState.towerCdLevel++;
+                    playRareSound();
+                }
+            }
+            updateStatsUI();
+            saveGame();
+            
+            coreMaxHp = 100 + gameState.towerHpLevel * 50;
+            if (!tdBattleActive) {
+                coreHp = coreMaxHp;
+            }
+        }
+
+        // --- 裝配防守符文 (不設存量限制，解鎖即可無限次裝配) ---
+        function openEquipModal(slotIdx) {
+            selectedSlotIndex = slotIdx;
+            document.getElementById('equip-slot-num').innerText = slotIdx + 1;
+            
+            const listContainer = document.getElementById('equip-list-container');
+            listContainer.innerHTML = '';
+            
+            const unlockedList = AURAS.filter(a => gameState.unlockedAuras[a.id]);
+            
+            if (unlockedList.length === 0) {
+                listContainer.innerHTML = `<div class="text-xs text-gray-500 text-center py-4">你還沒有解鎖任何光環，先回到「命運召喚」召喚吧！</div>`;
+            } else {
+                unlockedList.forEach(aura => {
+                    const row = document.createElement('div');
+                    row.className = `p-3 rounded-xl border border-gray-800 bg-gray-950/60 hover:border-violet-500/50 hover:bg-violet-950/20 cursor-pointer flex items-center justify-between transition`;
+                    
+                    row.innerHTML = `
+                        <div class="flex flex-col text-left">
+                            <div class="flex items-center gap-2">
+                                <span class="${aura.color} font-extrabold text-sm">${aura.name.split(' (')[0]}</span>
+                                <span class="text-[9px] text-gray-400 bg-gray-950/80 px-1 rounded">必殺技消耗: ${aura.cost} Cost</span>
+                            </div>
+                        </div>
+                        <div class="text-right flex flex-col items-end">
+                            <span class="text-[10px] text-cyan-400 font-bold block">DPS: ${aura.dps.toLocaleString()}</span>
+                            <span class="text-[9px] text-emerald-400 font-bold">解鎖可放置</span>
+                        </div>
+                    `;
+                    
+                    row.onclick = () => {
+                        gameState.equippedAuras[selectedSlotIndex] = aura.id;
+                        saveGame();
+                        playRareSound();
+                        closeEquipModal();
+                        updateStatsUI();
+                    };
+                    listContainer.appendChild(row);
+                });
+            }
+            
+            document.getElementById('equip-modal').classList.remove('hidden');
+        }
+
+        function closeEquipModal() {
+            document.getElementById('equip-modal').classList.add('hidden');
+            selectedSlotIndex = null;
+        }
+
+        // 卸下符文
+        document.getElementById('btn-equip-clear').onclick = () => {
+            if (selectedSlotIndex !== null) {
+                gameState.equippedAuras[selectedSlotIndex] = null;
+                saveGame();
+                playTickSound();
+                closeEquipModal();
+                updateStatsUI();
+            }
+        };
+
+        document.getElementById('btn-equip-close').onclick = closeEquipModal;
+
+        // --- 戰鬥中右下方主控台：圓形星曜必殺技圓形按鈕更新 ---
+        function updateSkillSlotsUI() {
+            for (let i = 0; i < 6; i++) {
+                const btn = document.getElementById(`skill-slot-${i}`);
+                if (!btn) continue;
+
+                const auraId = gameState.equippedAuras[i];
+                if (auraId) {
+                    const aura = AURAS.find(a => a.id === auraId);
+                    if (aura) {
+                        const cdLeft = skillCooldowns[i];
+                        const isCooled = cdLeft <= 0;
+                        const hasMana = battleMana >= aura.cost;
+                        
+                        // 科技感極簡圓形按鈕設計
+                        btn.className = `relative aspect-square rounded-full border-2 flex flex-col items-center justify-center text-[10px] font-black overflow-hidden transition-all duration-300 active:scale-90 pointer-events-auto ${
+                            isCooled && hasMana 
+                            ? 'bg-gray-900 border-yellow-400 text-yellow-300 led-glow hover:border-yellow-200' 
+                            : 'bg-gray-950 border-gray-800 text-gray-600 opacity-40 cursor-not-allowed'
+                        }`;
+                        
+                        // 設置對應光環符文霓虹色
+                        if (isCooled && hasMana) {
+                            btn.style.setProperty('--glow-color', aura.glow);
+                            btn.style.borderColor = aura.hexColor;
+                            btn.style.color = aura.hexColor;
+                        } else {
+                            btn.style.removeProperty('--glow-color');
+                            btn.style.borderColor = '';
+                            btn.style.color = '';
+                        }
+                        
+                        btn.innerHTML = `
+                            <span class="block truncate max-w-full px-1 text-[8px] sm:text-[9px] font-black">${aura.skillName.substring(0,2)}</span>
+                            <span class="text-[7px] text-gray-400 font-bold block -mt-0.5">${aura.cost}C</span>
+                            ${cdLeft > 0 ? `<div class="absolute inset-0 bg-gray-950/80 rounded-full flex items-center justify-center text-[10px] font-black text-white">${Math.ceil(cdLeft)}s</div>` : ''}
+                        `;
+                        
+                        btn.onclick = () => {
+                            if (!tdBattleActive) {
+                                showNotification("請先啟動守護防線戰役！", "error");
+                                return;
+                            }
+                            if (isBattlePaused) {
+                                showNotification("戰術暫停中，請先恢復戰役！", "error");
+                                return;
+                            }
+                            if (cdLeft > 0) {
+                                showNotification("技能冷卻中，請稍候！", "error");
+                                return;
+                            }
+                            if (battleMana < aura.cost) {
+                                showNotification("能流能量不足！", "error");
+                                return;
+                            }
+                            
+                            // 釋放技能
+                            castAuraSkill(i, aura);
+                        };
+                    }
+                } else {
+                    // 空槽
+                    btn.className = "relative aspect-square rounded-full bg-gray-950/60 border border-gray-900 flex flex-col items-center justify-center text-[9px] font-bold text-gray-700 cursor-not-allowed";
+                    btn.style.borderColor = '';
+                    btn.style.color = '';
+                    btn.innerHTML = `<span class="block text-gray-800 text-[10px]">${i + 1}</span>`;
+                    btn.onclick = null;
+                }
+            }
+        }
+
+        // --- 釋放主動必殺技 (11款光環專屬必殺技) ---
+        function castAuraSkill(slotIdx, aura) {
+            battleMana -= aura.cost;
+            skillCooldowns[slotIdx] = skillMaxCooldown; // 15秒冷卻
+            
+            playMythicSound();
+            createExplosion(aura.hexColor);
+            showNotification(`已釋放【${aura.skillName}】！`, "success");
+
+            const cx = tdCanvas.width / 2;
+            const cy = tdCanvas.height / 2;
+
+            // 根據技能強度分配震動與特效
+            screenShake = aura.cost * 4.5; // 更強的符文必殺技全屏震動更強！
+
+            switch(aura.id) {
+                case 'common': // 塵埃：氣流震盪 (擊退)
+                    tdEnemies.forEach(e => {
+                        const dist = Math.hypot(e.x - cx, e.y - cy);
+                        if (dist < 180) {
+                            const angle = Math.atan2(e.y - cy, e.x - cx);
+                            e.x += Math.cos(angle) * 85;
+                            e.y += Math.sin(angle) * 85;
+                        }
+                    });
+                    // 繪製擊退空氣圓環
+                    tdExplosions.push({ x: cx, y: cy, laser: false, color: aura.hexColor, opacity: 1, customDraw: 'ring', maxRadius: 180, radius: 0 });
+                    break;
+
+                case 'uncommon': // 微光：螢光復甦 (回血)
+                    coreHp = Math.min(coreMaxHp, coreHp + 8);
+                    createDismantleParticles(cx, cy, aura.hexColor);
+                    break;
+
+                case 'rare': // 浪花：水幕阻壓 (全屏減速)
+                    tdEnemies.forEach(e => {
+                        e.slowTime = 7.0; // 全屏敵人強力減速 7 秒
+                    });
+                    tdExplosions.push({ x: cx, y: cy, laser: false, color: aura.hexColor, opacity: 1, customDraw: 'screen-flash' });
+                    break;
+
+                case 'nature': // 自然：荊棘纏繞 (大範圍樹界荊棘阻擊)
+                    tdEnemies.forEach(e => {
+                        e.slowTime = 8.5; // 全屏敵人強力阻擊減速
+                        // 產生綠色葉片粒子
+                        createDismantleParticles(e.x, e.y, aura.hexColor);
+                    });
+                    tdExplosions.push({ x: cx, y: cy, laser: false, color: aura.hexColor, opacity: 1, customDraw: 'screen-flash' });
+                    break;
+
+                case 'crystal': // 石英：晶能屏障 (護盾)
+                    coreHp += 15; // 暫時超越上限，作為護盾
+                    createDismantleParticles(cx, cy, aura.hexColor);
+                    break;
+
+                case 'epic': // 極光：極光流星 (8枚追踪彈)
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (Math.PI * 2 / 8) * i;
+                        tdProjectiles.push({
+                            x: cx, y: cy,
+                            vx: 500 * Math.cos(angle), vy: 500 * Math.sin(angle),
+                            damage: aura.dps * 3, color: aura.hexColor, needle: true, auraId: aura.id
+                        });
+                    }
+                    break;
+
+                case 'legendary': // 烈陽：日冕射線 (大範圍轟炸)
+                    applySplashDamage(cx, cy, 220, aura.dps * 1.5, aura.hexColor);
+                    break;
+
+                case 'glitch': // 異常編碼：編碼干涉 (重置坐標)
+                    tdEnemies.forEach(e => {
+                        const angle = Math.random() * Math.PI * 2;
+                        // 將敵人重新重組回到外圍 320 像素位置
+                        e.x = cx + 320 * Math.cos(angle);
+                        e.y = cy + 320 * Math.sin(angle);
+                    });
+                    break;
+
+                case 'celestial': // 星穹：星能超載 (攻速倍增)
+                    rageBoostTimer = 6.0; // 6秒內所有符文攻速加倍
+                    break;
+
+                case 'abyss': // 虛空深淵：引力坍縮 (中心召喚 6 秒巨型黑洞)
+                    tdVortexes.push({
+                        x: cx, y: cy,
+                        range: 160,
+                        duration: 6.0,
+                        damagePerSec: aura.dps * 0.4,
+                        color: aura.hexColor
+                    });
+                    break;
+
+                case 'infinity': // 無限永恆：宇宙赤光 (清空全場輕中量氣泡)
+                    for (let i = tdEnemies.length - 1; i >= 0; i--) {
+                        const e = tdEnemies[i];
+                        if (e.type !== 'heavy') {
+                            createDismantleParticles(e.x, e.y, e.color);
+                            tdEnemies.splice(i, 1);
+                        } else {
+                            // 巨型超重型削減 70% 生命
+                            e.hp *= 0.3;
+                        }
+                    }
+                    tdExplosions.push({ x: cx, y: cy, laser: false, color: aura.hexColor, opacity: 1, customDraw: 'screen-flash' });
+                    break;
+            }
+
+            updateStatsUI();
+        }
+
+        // --- 戰鬥戰役 HUD 數據自動循環恢復 ---
+        function updateManaAndCooldowns(dt) {
+            if (tdBattleActive && !isBattlePaused) {
+                // 能流速度隨塔防科技升級加持
+                const cdUpgradeMult = 1 + gameState.towerCdLevel * 0.10;
+                battleMana = Math.min(maxBattleMana, battleMana + dt * 1.0 * cdUpgradeMult); // 基礎每秒恢復 1 Cost
+                
+                // 動態更新 10格 LED 霓虹科技感燈帶 (Light Strip)
+                const manaInteger = Math.floor(battleMana);
+                const manaText = document.getElementById('hud-mana-text');
+                if (manaText) {
+                    manaText.innerText = `${manaInteger} / 10`;
+                }
+
+                // 逐格點亮或熄滅燈帶 LED 單元
+                for (let i = 0; i < 10; i++) {
+                    const led = document.getElementById(`cost-led-${i}`);
+                    if (led) {
+                        if (i < manaInteger) {
+                            // 亮起狀態：散發亮金霓虹微光
+                            led.style.background = 'linear-gradient(90deg, #eab308, #fbbf24)';
+                            led.style.boxShadow = '0 0 10px rgba(234, 179, 8, 0.7)';
+                        } else {
+                            // 熄滅狀態
+                            led.style.background = '#1f2937'; // gray-800
+                            led.style.boxShadow = 'none';
+                        }
+                    }
+                }
+
+                // 技能冷卻遞減
+                for (let i = 0; i < 6; i++) {
+                    if (skillCooldowns[i] > 0) {
+                        skillCooldowns[i] = Math.max(0, skillCooldowns[i] - dt);
+                    }
+                }
+
+                // 狂暴加成計時
+                if (rageBoostTimer > 0) {
+                    rageBoostTimer -= dt;
+                }
+
+                // 全屏震動衰減
+                if (screenShake > 0) {
+                    screenShake -= dt * 10;
+                    if (screenShake < 0) screenShake = 0;
+                }
+
+                updateSkillSlotsUI();
+            }
+        }
+
+
+        // --- 戰鬥防守核心啟動 ---
+        function startDefenseBattle() {
+            initAudio();
+            playWelcomeSound();
+
+            coreMaxHp = 100 + gameState.towerHpLevel * 50;
+            coreHp = coreMaxHp;
+
+            tdEnemies = [];
+            tdProjectiles = [];
+            tdVortexes = [];
+            tdExplosions = [];
+            
+            // 重置能流與冷卻
+            battleMana = 10;
+            for (let i = 0; i < 6; i++) skillCooldowns[i] = 0;
+            screenShake = 0;
+            isBattlePaused = false;
+            document.getElementById('td-pause-overlay').classList.add('hidden');
+            const pauseBtn = document.getElementById('btn-battle-pause');
+            if (pauseBtn) {
+                pauseBtn.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+
+            if (tdGameMode === 'stage') {
+                currentWave = 1;
+                totalWavesInStage = 3 + Math.floor(gameState.currentStageLevel / 2);
+                currentStageEnemySpawnCount = 0;
+                currentStageEnemyKilledCount = 0;
+            } else {
+                infiniteModeWave = 1;
+                infiniteSpawnTimer = 0;
+            }
+
+            tdBattleActive = true;
+            document.getElementById('td-overlay').classList.add('hidden');
+
+            // 戰鬥開始：強制鎖定模式切換
+            document.getElementById('btn-mode-stage').classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+            document.getElementById('btn-mode-infinite').classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+
+            if (tdLoopId) cancelAnimationFrame(tdLoopId);
+            tdLoopId = requestAnimationFrame(battleLoop);
+            
+            showNotification("防線已全面架設，抵抗失序！", "success");
+        }
+
+        // 結束防守
+        function endDefenseBattle(isWin) {
+            tdBattleActive = false;
+            isBattlePaused = false;
+            document.getElementById('td-pause-overlay').classList.add('hidden');
+            if (tdLoopId) {
+                cancelAnimationFrame(tdLoopId);
+                tdLoopId = null;
+            }
+
+            document.getElementById('td-overlay').classList.remove('hidden');
+            const title = document.getElementById('td-overlay-title');
+            const desc = document.getElementById('td-overlay-desc');
+            const btn = document.getElementById('btn-start-battle');
+
+            // 戰鬥結束：重啟模式切換
+            document.getElementById('btn-mode-stage').classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+            document.getElementById('btn-mode-infinite').classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+
+            if (isWin) {
+                const reward = 50 + gameState.currentStageLevel * 25;
+                gameState.energyCoins += reward;
+                
+                playMythicSound();
+                title.innerText = "命運核心 · 守護告捷！";
+                title.className = "text-3xl font-black text-emerald-400 mb-3 animate-pulse";
+                desc.innerHTML = `恭喜你成功抵抗了混沌波潮！<br>獲得淨化能源幣報酬: <span class="text-yellow-400 font-bold">+${reward} <i data-lucide="coins" class="w-3.5 h-3.5 inline"></i></span><br>通關解鎖度更新：下一關卡開啟！`;
+                
+                gameState.currentStageLevel++;
+                showNotification("淨化戰防守告捷！", "success");
+            } else {
+                playTickSound();
+                title.innerText = "核心共振損壞 / 防線中止";
+                title.className = "text-3xl font-black text-red-500 mb-3";
+                
+                if (tdGameMode === 'stage') {
+                    desc.innerHTML = `命運核心在強大的無序亂流中超載瓦解或戰局中途終止。<br><span class="text-xs text-gray-400">（提示：升級你的「裝甲脈衝」或裝備更高等級的光符文以應對挑戰！）</span>`;
+                } else {
+                    const isNewRecord = infiniteModeWave > gameState.highScoreInfinite;
+                    const rewardCoins = Math.floor(infiniteModeWave * 15);
+                    gameState.energyCoins += rewardCoins;
+
+                    if (isNewRecord) {
+                        gameState.highScoreInfinite = infiniteModeWave;
+                    }
+
+                    desc.innerHTML = `你的命運防線在無限挑戰中瓦解或中止！<br>最終抵擋波次：<span class="text-yellow-400 font-extrabold">WAVE ${infiniteModeWave}</span>${isNewRecord ? " <span class='text-xs text-emerald-400 font-bold'>(新紀錄!)</span>" : ""}<br>獲得戰鬥星塵能量幣：<span class="text-yellow-400 font-bold">+${rewardCoins}</span>`;
+                }
+                showNotification("戰防線超載中止！", "error");
+            }
+
+            btn.innerHTML = `<i data-lucide="sword" class="w-5 h-5"></i>重新架設防線`;
+            updateStatsUI();
+            saveGame();
+            lucide.createIcons();
+        }
+
+        // --- 敵人與波動生成 ---
+        const enemyConfig = {
+            'light': { speed: 1.2, hp: 10, color: '#38bdf8', size: 10, score: 1 },
+            'heavy': { speed: 0.7, hp: 45, color: '#f59e0b', size: 16, score: 3 },
+            'speedy': { speed: 2.0, hp: 8, color: '#f43f5e', size: 8, score: 2 }
+        };
+
+        function spawnEnemy(type, multiply = 1) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.max(tdCanvas.width, tdCanvas.height) / 2 + 50;
+            const cx = tdCanvas.width / 2;
+            const cy = tdCanvas.height / 2;
+            
+            const conf = enemyConfig[type];
+            
+            tdEnemies.push({
+                x: cx + dist * Math.cos(angle),
+                y: cy + dist * Math.sin(angle),
+                type: type,
+                speed: conf.speed * (0.9 + Math.random() * 0.2),
+                maxHp: conf.hp * multiply,
+                hp: conf.hp * multiply,
+                color: conf.color,
+                size: conf.size,
+                score: conf.score,
+                slowTime: 0 
+            });
+        }
+
+        function refreshStageInfo() {
+            const info = document.getElementById('defense-stage-info');
+            if (tdGameMode === 'stage') {
+                info.innerText = `關卡: ${gameState.currentStageLevel} | 波動: Wave ${currentWave}/${totalWavesInStage}`;
+            } else {
+                info.innerText = `無限波次: Wave ${infiniteModeWave}`;
+            }
+        }
+
+        // --- 核心戰鬥輪詢 Loop ---
+        let lastFrameTime = Date.now();
+        
+        function battleLoop() {
+            if (!tdBattleActive) return;
+
+            const now = Date.now();
+            // 套用遊戲速度倍率：1.0x, 2.0x, 3.0x
+            const dt = ((now - lastFrameTime) / 1000) * (isBattlePaused ? 0 : gameSpeed);
+            lastFrameTime = now;
+
+            if (!isBattlePaused) {
+                if (gameState.towerRegenLevel > 0) {
+                    coreHp = Math.min(coreMaxHp, coreHp + (gameState.towerRegenLevel * dt));
+                }
+
+                // 更新動能能流與冷卻遞減
+                updateManaAndCooldowns(dt);
+
+                refreshStageInfo();
+                handleWaveSpawning(dt);
+                updateCombatLogic(dt);
+            } else {
+                // 暫停時依然保持極細微的時鐘間隔
+                lastFrameTime = Date.now();
+            }
+
+            drawBattlefield();
+
+            if (coreHp <= 0) {
+                endDefenseBattle(false);
+                return;
+            }
+
+            if (tdGameMode === 'stage' && currentWave > totalWavesInStage && tdEnemies.length === 0) {
+                endDefenseBattle(true);
+                return;
+            }
+
+            tdLoopId = requestAnimationFrame(battleLoop);
+        }
+
+        function handleWaveSpawning(dt) {
+            const spawnBaseMult = 1 + (gameState.currentStageLevel - 1) * 0.45;
+
+            if (tdGameMode === 'stage') {
+                const maxSpawnsInWave = 10 + gameState.currentStageLevel * 2;
+                
+                if (currentStageEnemySpawnCount < maxSpawnsInWave) {
+                    nextWaveSpawnTimer -= dt * 60; // 配合 dt 做平滑扣減
+                    if (nextWaveSpawnTimer <= 0) {
+                        const types = ['light', 'speedy'];
+                        if (gameState.currentStageLevel >= 2) types.push('heavy');
+                        
+                        const chosenType = types[Math.floor(Math.random() * types.length)];
+                        spawnEnemy(chosenType, spawnBaseMult);
+                        
+                        currentStageEnemySpawnCount++;
+                        nextWaveSpawnTimer = Math.max(12, 50 - gameState.currentStageLevel * 2); 
+                    }
+                } else if (tdEnemies.length === 0 && currentWave <= totalWavesInStage) {
+                    currentWave++;
+                    if (currentWave <= totalWavesInStage) {
+                        currentStageEnemySpawnCount = 0;
+                        nextWaveSpawnTimer = 60; 
+                    }
+                }
+            } else {
+                infiniteSpawnTimer += dt * 60;
+                const spawnCooldown = Math.max(15, 60 - infiniteModeWave * 2);
+                
+                if (infiniteSpawnTimer > spawnCooldown) {
+                    infiniteSpawnTimer = 0;
+                    
+                    const infiniteMult = Math.pow(1.2, infiniteModeWave);
+                    const types = ['light'];
+                    if (infiniteModeWave >= 3) types.push('speedy');
+                    if (infiniteModeWave >= 6) types.push('heavy');
+                    
+                    const chosenType = types[Math.floor(Math.random() * types.length)];
+                    spawnEnemy(chosenType, infiniteMult);
+                    
+                    if (Math.random() < 0.12) {
+                        infiniteModeWave++;
+                    }
+                }
+            }
+        }
+
+        // --- 核心戰鬥演算法 ---
+        function updateCombatLogic(dt) {
+            const cx = tdCanvas.width / 2;
+            const cy = tdCanvas.height / 2;
+            
+            // 是否有星能超載攻速加成
+            let speedMultiplier = 1 + gameState.towerCdLevel * 0.10;
+            if (rageBoostTimer > 0) {
+                speedMultiplier *= 2.0; // 攻速加倍
+            }
+
+            slotsPos.forEach(slot => {
+                const auraId = gameState.equippedAuras[slot.id];
+                if (!auraId) return; 
+
+                const aura = AURAS.find(a => a.id === auraId);
+                if (!aura) return;
+
+                if (slot.cooldown > 0) {
+                    slot.cooldown -= dt * speedMultiplier;
+                }
+
+                if (slot.cooldown <= 0 && tdEnemies.length > 0) {
+                    let target = null;
+                    let minDist = Infinity;
+                    tdEnemies.forEach(enemy => {
+                        const d = Math.hypot(enemy.x - slot.x, enemy.y - slot.y);
+                        if (d < minDist) {
+                            minDist = d;
+                            target = enemy;
+                        }
+                    });
+
+                    if (target && minDist < 350) { 
+                        fireAuraWeapon(slot, target, aura);
+                        slot.cooldown = getAuraFireCooldown(aura);
+                    }
+                }
+            });
+
+            for (let i = tdEnemies.length - 1; i >= 0; i--) {
+                const e = tdEnemies[i];
+                let finalSpeed = e.speed;
+                if (e.slowTime > 0) {
+                    e.slowTime -= dt;
+                    finalSpeed *= 0.65; 
+                }
+
+                const angleToCore = Math.atan2(cy - e.y, cx - e.x);
+                e.x += finalSpeed * Math.cos(angleToCore);
+                e.y += finalSpeed * Math.sin(angleToCore);
+
+                const dToCore = Math.hypot(cx - e.x, cy - e.y);
+                if (dToCore < 45) { 
+                    coreHp = Math.max(0, coreHp - e.maxHp / 2);
+                    tdShieldPulse = 10; 
+                    playLaserSound(200, 0.2);
+                    createDismantleParticles(e.x, e.y, e.color);
+                    tdEnemies.splice(i, 1);
+                }
+            }
+
+            for (let i = tdProjectiles.length - 1; i >= 0; i--) {
+                const p = tdProjectiles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+
+                if (p.x < 0 || p.x > tdCanvas.width || p.y < 0 || p.y > tdCanvas.height) {
+                    tdProjectiles.splice(i, 1);
+                    continue;
+                }
+
+                let hit = false;
+                for (let j = tdEnemies.length - 1; j >= 0; j--) {
+                    const e = tdEnemies[j];
+                    const dist = Math.hypot(e.x - p.x, e.y - p.y);
+                    if (dist < e.size + 4) {
+                        dealDamageToEnemy(e, p.damage, j, p.auraId);
+                        hit = true;
+                        
+                        if (p.splash) {
+                            applySplashDamage(p.x, p.y, p.splashRange, p.damage * 0.7, p.color);
+                        }
+                        break;
+                    }
+                }
+
+                if (hit) {
+                    tdProjectiles.splice(i, 1);
+                }
+            }
+
+            for (let i = tdVortexes.length - 1; i >= 0; i--) {
+                const v = tdVortexes[i];
+                v.duration -= dt;
+                
+                tdEnemies.forEach((e, idx) => {
+                    const dist = Math.hypot(v.x - e.x, v.y - e.y);
+                    if (dist < v.range) {
+                        const angle = Math.atan2(v.y - e.y, v.x - e.x);
+                        e.x += Math.cos(angle) * 1.5;
+                        e.y += Math.sin(angle) * 1.5;
+                        dealDamageToEnemy(e, v.damagePerSec * dt, idx, 'abyss');
+                    }
+                });
+
+                if (v.duration <= 0) {
+                    tdVortexes.splice(i, 1);
+                }
+            }
+
+            if (tdShieldPulse > 0) {
+                tdShieldPulse -= dt * 20;
+            }
+
+            for (let i = tdExplosions.length - 1; i >= 0; i--) {
+                const exp = tdExplosions[i];
+                if (exp.laser === false && (exp.customDraw === 'ring' || exp.customDraw === 'screen-flash')) {
+                    if (exp.customDraw === 'ring') {
+                        exp.radius += dt * 300;
+                        if (exp.radius >= exp.maxRadius) exp.opacity = 0;
+                    } else {
+                        exp.opacity -= dt * 2.0;
+                    }
+                } else {
+                    exp.x += exp.vx * dt * 60 || 0;
+                    exp.y += exp.vy * dt * 60 || 0;
+                    exp.opacity -= 0.05 * dt * 60;
+                }
+                if (exp.opacity <= 0) {
+                    tdExplosions.splice(i, 1);
+                }
+            }
+        }
+
+        function getAuraFireCooldown(aura) {
+            const baseCooldowns = {
+                'common': 1.0,
+                'uncommon': 0.8,
+                'rare': 0.6,
+                'nature': 0.5,
+                'crystal': 0.4,
+                'epic': 0.35,
+                'legendary': 1.2, 
+                'glitch': 0.6,
+                'celestial': 0.2,
+                'abyss': 2.2, 
+                'infinity': 0.05 
+            };
+            return baseCooldowns[aura.id] || 1.0;
+        }
+
+        function fireAuraWeapon(slot, target, aura) {
+            const angle = Math.atan2(target.y - slot.y, target.x - slot.x);
+            const speed = 400;
+            const damage = aura.dps * getAuraFireCooldown(aura);
+
+            playLaserSound(500 + Math.floor(Math.sqrt(aura.rarity) * 20), 0.08);
+
+            switch(aura.attackType) {
+                case 'bullet':
+                    tdProjectiles.push({
+                        x: slot.x, y: slot.y,
+                        vx: speed * Math.cos(angle), vy: speed * Math.sin(angle),
+                        damage: damage, color: aura.hexColor, auraId: aura.id
+                    });
+                    break;
+                case 'needle':
+                    tdProjectiles.push({
+                        x: slot.x, y: slot.y,
+                        vx: speed * 1.5 * Math.cos(angle), vy: speed * 1.5 * Math.sin(angle),
+                        damage: damage, color: aura.hexColor, needle: true, auraId: aura.id
+                    });
+                    break;
+                case 'multi-beam':
+                    for (let dev = -0.15; dev <= 0.15; dev += 0.15) {
+                        const devAngle = angle + dev;
+                        tdProjectiles.push({
+                            x: slot.x, y: slot.y,
+                            vx: speed * Math.cos(devAngle), vy: speed * Math.sin(devAngle),
+                            damage: damage / 3, color: aura.hexColor, auraId: aura.id
+                        });
+                    }
+                    break;
+                case 'splash-fire':
+                    tdProjectiles.push({
+                        x: slot.x, y: slot.y,
+                        vx: speed * 0.7 * Math.cos(angle), vy: speed * 0.7 * Math.sin(angle),
+                        damage: damage, color: aura.hexColor, splash: true, splashRange: 90, auraId: aura.id
+                    });
+                    break;
+                case 'slow-pulse':
+                    tdProjectiles.push({
+                        x: slot.x, y: slot.y,
+                        vx: speed * 0.8 * Math.cos(angle), vy: speed * 0.8 * Math.sin(angle),
+                        damage: damage, color: aura.hexColor, slow: true, auraId: aura.id
+                    });
+                    break;
+                case 'beam':
+                case 'omega-laser':
+                    createLaserBeamEffect(slot.x, slot.y, target.x, target.y, aura.hexColor);
+                    
+                    let targetIdx = tdEnemies.indexOf(target);
+                    if (targetIdx !== -1) {
+                        dealDamageToEnemy(target, damage, targetIdx, aura.id);
+                    }
+                    break;
+                case 'vortex':
+                    tdVortexes.push({
+                        x: target.x,
+                        y: target.y,
+                        range: 120,
+                        duration: 4.0,
+                        damagePerSec: damage / 4.0,
+                        color: aura.hexColor
+                    });
+                    break;
+            }
+        }
+
+        function dealDamageToEnemy(enemy, damage, index, auraId) {
+            enemy.hp -= damage;
+            
+            if (auraId === 'glitch') {
+                enemy.slowTime = 3.5; 
+            }
+            if (auraId === 'nature') {
+                enemy.slowTime = 4.5;
+            }
+
+            if (enemy.hp <= 0) {
+                createDismantleParticles(enemy.x, enemy.y, enemy.color);
+                
+                if (Math.random() < 0.3) {
+                    gameState.energyCoins += enemy.score;
+                    updateStatsUI();
+                }
+
+                tdEnemies.splice(index, 1);
+            }
+        }
+
+        function applySplashDamage(x, y, range, damage, color) {
+            for (let i = 0; i < 20; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const spd = Math.random() * 4 + 1;
+                tdExplosions.push({
+                    x: x, y: y,
+                    vx: spd * Math.cos(angle), vy: spd * Math.sin(angle),
+                    color: color, opacity: 1, laser: false
+                });
+            }
+
+            for (let i = tdEnemies.length - 1; i >= 0; i--) {
+                const e = tdEnemies[i];
+                const d = Math.hypot(e.x - x, e.y - y);
+                if (d < range) {
+                    dealDamageToEnemy(e, damage, i, 'legendary');
+                }
+            }
+        }
+
+        function createDismantleParticles(x, y, color) {
+            for (let i = 0; i < 12; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const spd = Math.random() * 3 + 1;
+                tdExplosions.push({
+                    x: x, y: y,
+                    vx: spd * Math.cos(angle), vy: spd * Math.sin(angle),
+                    color: color, opacity: 1, laser: false
+                });
+            }
+        }
+
+        function createLaserBeamEffect(sx, sy, tx, ty, color) {
+            tdExplosions.push({
+                x: sx, y: sy, tx: tx, ty: ty,
+                laser: true, color: color, opacity: 1
+            });
+        }
+
+        // --- Canvas 2D 渲染與震撼自動戰術繪製 ---
+        function drawBattlefield() {
+            tdCtx.clearRect(0, 0, tdCanvas.width, tdCanvas.height);
+            
+            tdCtx.save();
+            
+            if (screenShake > 0) {
+                const dx = (Math.random() - 0.5) * screenShake;
+                const dy = (Math.random() - 0.5) * screenShake;
+                tdCtx.translate(dx, dy);
+            }
+
+            const cx = tdCanvas.width / 2;
+            const cy = tdCanvas.height / 2;
+
+            // 1. 星曜環軌道
+            tdCtx.strokeStyle = 'rgba(55, 65, 81, 0.3)';
+            tdCtx.lineWidth = 1.5;
+            tdCtx.beginPath();
+            tdCtx.arc(cx, cy, orbitRadius, 0, Math.PI * 2);
+            tdCtx.stroke();
+
+            // 2. Abyss 奇點漩渦
+            tdVortexes.forEach(v => {
+                tdCtx.save();
+                tdCtx.shadowBlur = 20;
+                tdCtx.shadowColor = v.color;
+                tdCtx.fillStyle = 'rgba(139, 92, 246, 0.15)';
+                tdCtx.strokeStyle = v.color;
+                tdCtx.lineWidth = 2.5;
+                
+                tdCtx.beginPath();
+                tdCtx.arc(v.x, v.y, v.range, 0, Math.PI * 2);
+                tdCtx.fill();
+                tdCtx.stroke();
+                
+                // 動態內旋螺線
+                tdCtx.strokeStyle = 'rgba(167, 139, 250, 0.4)';
+                tdCtx.beginPath();
+                for (let r = 5; r < v.range; r += 2) {
+                    const theta = r * 0.15 - (Date.now() * 0.015);
+                    const sx = v.x + r * Math.cos(theta);
+                    const sy = v.y + r * Math.sin(theta);
+                    if (r === 5) tdCtx.moveTo(sx, sy);
+                    else tdCtx.lineTo(sx, sy);
+                }
+                tdCtx.stroke();
+                tdCtx.restore();
+            });
+
+            // 3. 混沌因子的失序氣泡 (敵軍)
+            tdEnemies.forEach(e => {
+                tdCtx.save();
+                tdCtx.shadowBlur = 8;
+                tdCtx.shadowColor = e.color;
+                
+                tdCtx.fillStyle = '#1e293b';
+                tdCtx.fillRect(e.x - 12, e.y - e.size - 8, 24, 3);
+                
+                tdCtx.fillStyle = '#ef4444';
+                tdCtx.fillRect(e.x - 12, e.y - e.size - 8, 24 * (e.hp / e.maxHp), 3);
+
+                // 外部呼吸圈
+                tdCtx.strokeStyle = e.color;
+                tdCtx.lineWidth = 1;
+                tdCtx.beginPath();
+                tdCtx.arc(e.x, e.y, e.size + 3 + Math.sin(Date.now() * 0.01) * 2, 0, Math.PI * 2);
+                tdCtx.stroke();
+
+                tdCtx.fillStyle = e.color;
+                tdCtx.beginPath();
+                tdCtx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+                tdCtx.fill();
+                
+                tdCtx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                tdCtx.beginPath();
+                tdCtx.arc(e.x - e.size/3, e.y - e.size/3, e.size/4, 0, Math.PI * 2);
+                tdCtx.fill();
+
+                tdCtx.restore();
+            });
+
+            // 4. 普通子彈
+            tdProjectiles.forEach(p => {
+                tdCtx.save();
+                tdCtx.fillStyle = p.color;
+                tdCtx.shadowBlur = 10;
+                tdCtx.shadowColor = p.color;
+                
+                tdCtx.beginPath();
+                if (p.needle) {
+                    tdCtx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                } else {
+                    tdCtx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+                }
+                tdCtx.fill();
+                tdCtx.restore();
+            });
+
+            // 5. 特效粒子 / 雷射光線 / 主動必殺技動態效果
+            tdExplosions.forEach(exp => {
+                tdCtx.save();
+                tdCtx.globalAlpha = exp.opacity;
+                if (exp.laser) {
+                    tdCtx.strokeStyle = exp.color;
+                    tdCtx.lineWidth = 4.5;
+                    tdCtx.shadowBlur = 20;
+                    tdCtx.shadowColor = exp.color;
+                    tdCtx.beginPath();
+                    tdCtx.moveTo(exp.x, exp.y);
+                    tdCtx.lineTo(exp.tx, exp.ty);
+                    tdCtx.stroke();
+
+                    tdCtx.strokeStyle = '#ffffff';
+                    tdCtx.lineWidth = 1.5;
+                    tdCtx.beginPath();
+                    tdCtx.moveTo(exp.x, exp.y);
+                    tdCtx.lineTo(exp.tx, exp.ty);
+                    tdCtx.stroke();
+                } else if (exp.customDraw === 'ring') {
+                    tdCtx.strokeStyle = exp.color;
+                    tdCtx.lineWidth = 5;
+                    tdCtx.shadowBlur = 25;
+                    tdCtx.shadowColor = exp.color;
+                    tdCtx.beginPath();
+                    tdCtx.arc(exp.x, exp.y, exp.radius, 0, Math.PI * 2);
+                    tdCtx.stroke();
+                } else if (exp.customDraw === 'screen-flash') {
+                    tdCtx.fillStyle = exp.color;
+                    tdCtx.fillRect(0, 0, tdCanvas.width, tdCanvas.height);
+                } else {
+                    tdCtx.fillStyle = exp.color;
+                    tdCtx.beginPath();
+                    tdCtx.arc(exp.x, exp.y, 3, 0, Math.PI * 2);
+                    tdCtx.fill();
+                }
+                tdCtx.restore();
+            });
+
+            // 6. 星曜陣位
+            slotsPos.forEach(slot => {
+                const auraId = gameState.equippedAuras[slot.id];
+                const aura = auraId ? AURAS.find(a => a.id === auraId) : null;
+
+                tdCtx.save();
+                if (aura) {
+                    tdCtx.shadowBlur = 15;
+                    tdCtx.shadowColor = aura.hexColor;
+                    tdCtx.strokeStyle = aura.hexColor;
+                    tdCtx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                    tdCtx.lineWidth = 2.5;
+
+                    tdCtx.beginPath();
+                    tdCtx.arc(slot.x, slot.y, slotRadius, 0, Math.PI * 2);
+                    tdCtx.fill();
+                    tdCtx.stroke();
+
+                    tdCtx.fillStyle = aura.hexColor;
+                    tdCtx.font = '900 12px sans-serif';
+                    tdCtx.textAlign = 'center';
+                    tdCtx.textBaseline = 'middle';
+                    tdCtx.fillText(aura.name[0], slot.x, slot.y);
+                } else {
+                    tdCtx.strokeStyle = 'rgba(156, 163, 175, 0.4)';
+                    tdCtx.lineWidth = 1.5;
+                    tdCtx.setLineDash([4, 4]);
+                    tdCtx.fillStyle = 'rgba(15, 23, 42, 0.4)';
+
+                    tdCtx.beginPath();
+                    tdCtx.arc(slot.x, slot.y, slotRadius, 0, Math.PI * 2);
+                    tdCtx.fill();
+                    tdCtx.stroke();
+
+                    tdCtx.fillStyle = 'rgba(156, 163, 175, 0.5)';
+                    tdCtx.font = 'bold 15px sans-serif';
+                    tdCtx.textAlign = 'center';
+                    tdCtx.textBaseline = 'middle';
+                    tdCtx.fillText('+', slot.x, slot.y);
+                }
+                tdCtx.restore();
+            });
+
+            // 7. 中央命運核心塔體 (若有星穹星能超載，則呈現炫酷金色旋轉發光軌跡)
+            tdCtx.save();
+            if (rageBoostTimer > 0) {
+                tdCtx.shadowBlur = 35;
+                tdCtx.shadowColor = '#eab308';
+                tdCtx.strokeStyle = '#eab308';
+                
+                // 黃金星塵自旋星圈
+                tdCtx.strokeStyle = 'rgba(234, 179, 8, 0.3)';
+                tdCtx.lineWidth = 2;
+                tdCtx.beginPath();
+                tdCtx.arc(cx, cy, 52, 0, Math.PI * 2);
+                tdCtx.stroke();
+                
+                tdCtx.fillStyle = '#eab308';
+                for (let i = 0; i < 4; i++) {
+                    const theta = (Date.now() * 0.005) + (i * Math.PI / 2);
+                    tdCtx.beginPath();
+                    tdCtx.arc(cx + 52 * Math.cos(theta), cy + 52 * Math.sin(theta), 3, 0, Math.PI * 2);
+                    tdCtx.fill();
+                }
+            } else if (tdShieldPulse > 0) {
+                tdCtx.shadowBlur = 25;
+                tdCtx.shadowColor = '#f43f5e';
+                tdCtx.strokeStyle = '#f43f5e';
+            } else {
+                tdCtx.shadowBlur = 20;
+                tdCtx.shadowColor = 'rgba(124, 58, 237, 0.6)';
+                tdCtx.strokeStyle = '#7c3aed';
+            }
+            tdCtx.fillStyle = '#070a13';
+            tdCtx.lineWidth = 4;
+            
+            tdCtx.beginPath();
+            tdCtx.arc(cx, cy, 38, 0, Math.PI * 2);
+            tdCtx.fill();
+            tdCtx.stroke();
+
+            const lifeRatio = coreHp / coreMaxHp;
+            tdCtx.strokeStyle = lifeRatio > 0.4 ? '#10b981' : '#f43f5e';
+            tdCtx.lineWidth = 4;
+            tdCtx.beginPath();
+            tdCtx.arc(cx, cy, 38, -Math.PI/2, -Math.PI/2 + (Math.PI * 2 * lifeRatio));
+            tdCtx.stroke();
+
+            tdCtx.fillStyle = lifeRatio > 0.4 ? 'rgba(52, 211, 153, 0.8)' : 'rgba(244, 63, 94, 0.8)';
+            tdCtx.font = '900 11px sans-serif';
+            tdCtx.textAlign = 'center';
+            tdCtx.textBaseline = 'middle';
+            tdCtx.fillText(`${Math.ceil(coreHp)} HP`, cx, cy);
+
+            tdCtx.restore();
+            
+            tdCtx.restore(); 
+        }
+
+        // --- 點擊檢測 ---
+        tdCanvas.addEventListener('click', (e) => {
+            const rect = tdCanvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            const cx = tdCanvas.width / 2;
+            const cy = tdCanvas.height / 2;
+
+            const dToCore = Math.hypot(cx - clickX, cy - clickY);
+            if (dToCore < 45) {
+                buyTowerUpgrade('hp');
+                return;
+            }
+
+            for (let i = 0; i < slotsPos.length; i++) {
+                const slot = slotsPos[i];
+                const dToSlot = Math.hypot(slot.x - clickX, slot.y - clickY);
+                if (dToSlot < slotRadius + 10) {
+                    openEquipModal(i);
+                    return;
+                }
+            }
+        });
+
+
+        // --- 切換 Tabs (RNG 召喚與塔防) ---
+        const tabRng = document.getElementById('tab-rng');
+        const tabDefense = document.getElementById('tab-defense');
+        const panelRng = document.getElementById('panel-rng');
+        const panelDefense = document.getElementById('panel-defense');
+
+        tabRng.addEventListener('click', () => {
+            tabRng.className = "px-5 py-2 rounded-lg text-sm font-bold bg-violet-600 text-white flex items-center gap-2 transition-all";
+            tabDefense.className = "px-5 py-2 rounded-lg text-sm font-bold text-gray-400 hover:text-white flex items-center gap-2 transition-all";
+            
+            panelRng.classList.remove('hidden');
+            panelDefense.classList.add('hidden');
+        });
+
+        tabDefense.addEventListener('click', () => {
+            tabDefense.className = "px-5 py-2 rounded-lg text-sm font-bold bg-violet-600 text-white flex items-center gap-2 transition-all";
+            tabRng.className = "px-5 py-2 rounded-lg text-sm font-bold text-gray-400 hover:text-white flex items-center gap-2 transition-all";
+            
+            panelDefense.classList.remove('hidden');
+            panelRng.classList.add('hidden');
+            
+            setTimeout(resizeTdCanvas, 100);
+        });
+
+        // 模式切換 
+        const btnStage = document.getElementById('btn-mode-stage');
+        const btnInfinite = document.getElementById('btn-mode-infinite');
+        const modeTitle = document.getElementById('game-mode-title');
+
+        btnStage.addEventListener('click', () => {
+            if (tdBattleActive) return; 
+            tdGameMode = 'stage';
+            btnStage.className = "px-3 py-1 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black rounded-lg transition active:scale-95";
+            btnInfinite.className = "px-3 py-1 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-black rounded-lg transition active:scale-95";
+            modeTitle.innerText = "關卡挑戰模式";
+            modeTitle.className = "text-sm font-bold text-cyan-400";
+            refreshStageInfo();
+        });
+
+        btnInfinite.addEventListener('click', () => {
+            if (tdBattleActive) return; 
+            tdGameMode = 'infinite';
+            btnInfinite.className = "px-3 py-1 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black rounded-lg transition active:scale-95";
+            btnStage.className = "px-3 py-1 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-black rounded-lg transition active:scale-95";
+            modeTitle.innerText = "無盡生存模式";
+            modeTitle.className = "text-sm font-bold text-violet-400";
+            refreshStageInfo();
+        });
+
+        // 戰役控制按鈕 (倍速切換、暫停與撤退)
+        const btnSpeed1 = document.getElementById('btn-speed-1');
+        const btnSpeed2 = document.getElementById('btn-speed-2');
+        const btnSpeed3 = document.getElementById('btn-speed-3');
+        const btnPause = document.getElementById('btn-battle-pause');
+        const btnStop = document.getElementById('btn-battle-stop');
+
+        function setSpeedActive(speed) {
+            gameSpeed = speed;
+            btnSpeed1.className = `px-2.5 py-1 rounded text-gray-400 hover:text-white transition-all`;
+            btnSpeed2.className = `px-2.5 py-1 rounded text-gray-400 hover:text-white transition-all`;
+            btnSpeed3.className = `px-2.5 py-1 rounded text-gray-400 hover:text-white transition-all`;
+            
+            if (speed === 1.0) btnSpeed1.className = "px-2.5 py-1 rounded bg-cyan-600 text-white transition-all";
+            else if (speed === 2.0) btnSpeed2.className = "px-2.5 py-1 rounded bg-cyan-600 text-white transition-all";
+            else if (speed === 3.0) btnSpeed3.className = "px-2.5 py-1 rounded bg-cyan-600 text-white transition-all";
+
+            showNotification(`已切換至 ${speed}x 戰鬥倍速`, "info");
+        }
+
+        btnSpeed1.onclick = () => setSpeedActive(1.0);
+        btnSpeed2.onclick = () => setSpeedActive(2.0);
+        btnSpeed3.onclick = () => setSpeedActive(3.0);
+
+        btnPause.onclick = () => {
+            if (!tdBattleActive) return;
+            isBattlePaused = !isBattlePaused;
+            const pauseOverlay = document.getElementById('td-pause-overlay');
+            if (isBattlePaused) {
+                pauseOverlay.classList.remove('hidden');
+                btnPause.innerHTML = `<i data-lucide="play" class="w-4 h-4 text-emerald-400"></i>`;
+                showNotification("戰術暫停中", "info");
+            } else {
+                pauseOverlay.classList.add('hidden');
+                btnPause.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i>`;
+                showNotification("戰役繼續", "success");
+            }
+            lucide.createIcons();
+            updateSkillSlotsUI();
+        };
+
+        btnStop.onclick = () => {
+            if (!tdBattleActive) return;
+            endDefenseBattle(false);
+        };
+
+        // 啟動守護陣線按鈕
+        document.getElementById('btn-start-battle').addEventListener('click', startDefenseBattle);
+
+        // 塔防科技升級
+        document.getElementById('btn-upgrade-hp').addEventListener('click', () => buyTowerUpgrade('hp'));
+        document.getElementById('btn-upgrade-regen').addEventListener('click', () => buyTowerUpgrade('regen'));
+        document.getElementById('btn-upgrade-cd').addEventListener('click', () => buyTowerUpgrade('cd'));
+
+
+        // --- RNG 介面事件與過渡控制 ---
+        document.getElementById('btn-enter-game').addEventListener('click', () => {
+            initAudio();
+            playWelcomeSound();
+
+            const home = document.getElementById('home-screen');
+            const game = document.getElementById('game-container');
+
+            home.classList.add('opacity-0', 'pointer-events-none');
+            game.classList.remove('hidden');
+            
+            setTimeout(() => {
+                game.classList.add('opacity-100');
+                home.style.display = 'none';
+            }, 100);
+        });
+
+        document.getElementById('btn-roll').addEventListener('click', () => {
+            executeRoll();
+        });
+
+        const autoRollBtn = document.getElementById('btn-auto-roll');
+        autoRollBtn.addEventListener('click', () => {
+            if (autoRollActive) {
+                autoRollActive = false;
+                if (autoRollTimeout) {
+                    clearTimeout(autoRollTimeout);
+                    autoRollTimeout = null;
+                }
+                autoRollBtn.className = "w-full sm:w-auto px-6 py-4 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white font-bold rounded-xl border border-gray-700 transition-all flex items-center justify-center gap-2";
+                autoRollBtn.innerHTML = `<i data-lucide="cpu" class="w-5 h-5"></i><span>開啟自動掛機</span>`;
+                
+                const statusText = document.getElementById('rolling-status-text');
+                if (statusText) {
+                    statusText.innerText = "最後滾動結果";
+                    statusText.className = "text-xs uppercase tracking-widest text-gray-500 font-bold";
+                }
+            } else {
+                autoRollActive = true;
+                autoRollBtn.className = "w-full sm:w-auto px-6 py-4 bg-red-950/80 hover:bg-red-900/80 text-red-200 font-extrabold rounded-xl border border-red-800/50 transition-all flex items-center justify-center gap-2 pulse-effect";
+                autoRollBtn.innerHTML = `<i data-lucide="square" class="w-5 h-5 fill-current"></i><span>停止自動掛機</span>`;
+                triggerAutoRoll();
+            }
+            lucide.createIcons();
+        });
+
+        document.getElementById('buy-luck-1').addEventListener('click', () => buyLuckUpgrade('luck1', 0.2));
+        document.getElementById('buy-luck-2').addEventListener('click', () => buyLuckUpgrade('luck2', 1.0));
+        document.getElementById('buy-luck-3').addEventListener('click', () => buyLuckUpgrade('luck3', 5.0));
+
+        document.getElementById('btn-clear-log').addEventListener('click', () => {
+            document.getElementById('roll-log').innerHTML = '<div class="text-gray-500 text-center py-4">暫無滾動記錄，開始命運的齒輪吧！</div>';
+        });
+
+        // --- 啟動初始化 ---
+        window.addEventListener('load', () => {
+            loadGame();
+            updateStatsUI();
+            initDictionaryUI();
+            initSaveManagerEvents();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
